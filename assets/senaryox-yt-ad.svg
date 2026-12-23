@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" role="img" aria-label="SenaryoX YouTube Shorts Ad Background">
+  <defs>
+    <linearGradient id="ytbg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#0b0e14"/>
+      <stop offset="50%" stop-color="#141a24"/>
+      <stop offset="100%" stop-color="#090c11"/>
+    </linearGradient>
+    <radialGradient id="ytglow" cx="50%" cy="48%" r="42%">
+      <stop offset="0%" stop-color="#d49e48" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#c0392b" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#0b0e14" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#ytbg)"/>
+  <rect width="1080" height="1920" fill="url(#ytglow)"/>
+  <g stroke="#e0b56a" fill="none" stroke-opacity="0.24" stroke-width="2">
+    <circle cx="540" cy="940" r="340" stroke-dasharray="10 16"/>
+    <circle cx="540" cy="940" r="245" stroke-opacity="0.16"/>
+    <path d="M350,960 C340,810 430,700 555,700 C670,700 745,775 760,875 C798,895 812,952 786,1008 C762,1058 712,1082 658,1082 L624,1178 L566,1178 L572,1090 C508,1104 426,1082 384,1026 C362,1008 352,986 350,960 Z" stroke-opacity="0.55" stroke-width="3.5"/>
+    <path d="M402,870 C455,840 515,856 540,902 C572,835 636,818 692,850" stroke-opacity="0.4"/>
+    <path d="M424,964 C486,934 550,978 612,936 C666,902 722,925 760,964" stroke-opacity="0.4"/>
+  </g>
+  <g fill="#f0cb82">
+    <circle cx="402" cy="870" r="7"/>
+    <circle cx="540" cy="902" r="9"/>
+    <circle cx="692" cy="850" r="7"/>
+    <circle cx="612" cy="936" r="8"/>
+    <circle cx="760" cy="964" r="6"/>
+  </g>
+  <text x="540" y="290" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="10" fill="#e0b56a">SENARYOX</text>
+  <rect x="440" y="330" width="200" height="8" fill="#c0392b"/>
+  <text x="540" y="470" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="68" font-weight="900" fill="#ffffff">TU MENTE NO</text>
+  <text x="540" y="555" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="68" font-weight="900" fill="#e3be78">ESTÁ ROTA.</text>
+  <text x="540" y="1390" text-anchor="middle" font-family="Georgia, serif" font-size="40" fill="#dde2ec">Solo nadie te dio</text>
+  <text x="540" y="1448" text-anchor="middle" font-family="Georgia, serif" font-size="40" fill="#dde2ec">el manual de instrucciones.</text>
+  <rect x="240" y="1560" width="600" height="106" rx="14" fill="#c0392b"/>
+  <text x="540" y="1626" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="2" fill="#ffffff">VER LA GUÍA • SENARYOX.ES</text>
+  <text x="540" y="1730" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="26" fill="#9ca6b8">30 capítulos • 148 estudios • Cuaderno 30 días</text>
+</svg>

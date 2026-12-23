@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0%" stop-color="#0b0e14"/><stop offset="55%" stop-color="#141c28"/><stop offset="100%" stop-color="#090c11"/></linearGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#bg)"/>
+  <rect x="70" y="90" width="940" height="1740" rx="28" fill="none" stroke="#c99748" stroke-opacity="0.28" stroke-width="2"/>
+  <text x="540" y="250" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="10" fill="#e0b56a">SENARYOX • SHORT #3</text>
+  <text x="540" y="430" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="60" font-weight="900" fill="#ffffff">TE MINTIERON</text>
+  <text x="540" y="510" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="60" font-weight="900" fill="#ffffff">SOBRE LA</text>
+  <text x="540" y="595" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="62" font-weight="900" fill="#d94a3d">FUERZA DE VOLUNTAD</text>
+  <rect x="270" y="750" width="540" height="310" rx="24" fill="#101620" stroke="#c99748" stroke-opacity="0.55" stroke-width="4"/>
+  <rect x="305" y="788" width="110" height="234" rx="12" fill="#22c58b" fill-opacity="0.85"/>
+  <rect x="435" y="788" width="110" height="234" rx="12" fill="#22c58b" fill-opacity="0.28"/>
+  <rect x="565" y="788" width="110" height="234" rx="12" fill="#d94a3d" fill-opacity="0.22"/>
+  <text x="540" y="1165" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="44" font-weight="800" fill="#e3be78">23 LABORATORIOS • 2.141 PERSONAS</text>
+  <text x="540" y="1310" text-anchor="middle" font-family="Georgia, serif" font-size="38" fill="#dde2ec">El «agotamiento del ego» dio casi cero.</text>
+  <text x="540" y="1368" text-anchor="middle" font-family="Georgia, serif" font-size="38" fill="#dde2ec">La clave real: la regla de 20 segundos.</text>
+  <rect x="200" y="1510" width="680" height="110" rx="16" fill="#c0392b"/>
+  <text x="540" y="1578" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="34" font-weight="800" fill="#ffffff">VER CAPÍTULOS GRATIS • SENARYOX.ES</text>
+  <text x="540" y="1700" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" fill="#9ca6b8">30 capítulos • 148 estudios científicos</text>
+</svg>

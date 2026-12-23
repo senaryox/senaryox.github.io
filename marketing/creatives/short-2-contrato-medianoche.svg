@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0%" stop-color="#0b0e14"/><stop offset="55%" stop-color="#171d2a"/><stop offset="100%" stop-color="#090c11"/></linearGradient>
+    <radialGradient id="g" cx="50%" cy="46%" r="40%"><stop offset="0%" stop-color="#b53226" stop-opacity="0.28"/><stop offset="100%" stop-color="#0b0e14" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#bg)"/>
+  <rect width="1080" height="1920" fill="url(#g)"/>
+  <rect x="70" y="90" width="940" height="1740" rx="28" fill="none" stroke="#c99748" stroke-opacity="0.28" stroke-width="2"/>
+  <text x="540" y="250" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="10" fill="#e0b56a">SENARYOX • SHORT #2</text>
+  <text x="540" y="420" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="140" font-weight="900" fill="#d94a3d">23:40</text>
+  <text x="540" y="540" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="56" font-weight="800" fill="#ffffff">EL CONTRATO DE</text>
+  <text x="540" y="615" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="56" font-weight="800" fill="#e3be78">MEDIANOCHE</text>
+  <circle cx="540" cy="960" r="210" fill="#10151f" stroke="#c99748" stroke-opacity="0.55" stroke-width="4"/>
+  <line x1="540" y1="960" x2="540" y2="825" stroke="#e3be78" stroke-width="10" stroke-linecap="round"/>
+  <line x1="540" y1="960" x2="450" y2="1030" stroke="#c0392b" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="540" cy="960" r="14" fill="#ffffff"/>
+  <text x="540" y="1320" text-anchor="middle" font-family="Georgia, serif" font-size="40" fill="#dde2ec">Por qué te sientes invencible de noche</text>
+  <text x="540" y="1378" text-anchor="middle" font-family="Georgia, serif" font-size="40" fill="#dde2ec">y abandonas a las 07:30.</text>
+  <rect x="200" y="1510" width="680" height="110" rx="16" fill="#c0392b"/>
+  <text x="540" y="1578" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="34" font-weight="800" fill="#ffffff">GUÍA + CUADERNO • SENARYOX.ES</text>
+  <text x="540" y="1700" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" fill="#9ca6b8">Bizum • Visa • Apple Pay • IVA incl.</text>
+</svg>

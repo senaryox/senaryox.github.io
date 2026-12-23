@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0%" stop-color="#0b0e14"/><stop offset="55%" stop-color="#171f2e"/><stop offset="100%" stop-color="#090c11"/></linearGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#bg)"/>
+  <rect x="70" y="90" width="940" height="1740" rx="28" fill="none" stroke="#c99748" stroke-opacity="0.28" stroke-width="2"/>
+  <text x="540" y="250" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="10" fill="#e0b56a">SENARYOX • SHORT #4</text>
+  <text x="540" y="425" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="56" font-weight="900" fill="#ffffff">PARADOJA DE LA ELECCIÓN</text>
+  <g font-family="Inter, Segoe UI, Arial, sans-serif">
+    <rect x="130" y="610" width="380" height="470" rx="22" fill="#151b26" stroke="#d94a3d" stroke-opacity="0.65" stroke-width="3"/>
+    <text x="320" y="715" text-anchor="middle" font-size="40" font-weight="800" fill="#9ca6b8">24 sabores</text>
+    <text x="320" y="885" text-anchor="middle" font-size="136" font-weight="900" fill="#d94a3d">3%</text>
+    <text x="320" y="995" text-anchor="middle" font-size="34" fill="#dde2ec">compró</text>
+
+    <rect x="570" y="610" width="380" height="470" rx="22" fill="#151b26" stroke="#22c58b" stroke-opacity="0.8" stroke-width="3"/>
+    <text x="760" y="715" text-anchor="middle" font-size="40" font-weight="800" fill="#e3be78">6 sabores</text>
+    <text x="760" y="885" text-anchor="middle" font-size="136" font-weight="900" fill="#22c58b">30%</text>
+    <text x="760" y="995" text-anchor="middle" font-size="34" fill="#dde2ec">compró (×10)</text>
+  </g>
+  <text x="540" y="1285" text-anchor="middle" font-family="Georgia, serif" font-size="40" fill="#dde2ec">Más opciones = más parálisis.</text>
+  <text x="540" y="1345" text-anchor="middle" font-family="Georgia, serif" font-size="40" fill="#dde2ec">Decide en 5 min o aplica Premortem.</text>
+  <rect x="200" y="1510" width="680" height="110" rx="16" fill="#c0392b"/>
+  <text x="540" y="1578" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="34" font-weight="800" fill="#ffffff">MUESTRA GRATIS • SENARYOX.ES</text>
+  <text x="540" y="1700" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" fill="#9ca6b8">Iyengar &amp; Lepper (2000) • Cap. 16</text>
+</svg>

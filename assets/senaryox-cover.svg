@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 820" width="600" height="820" role="img" aria-label="SenaryoX — Trabajar con la Mente">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1118"/>
+      <stop offset="55%" stop-color="#131923"/>
+      <stop offset="100%" stop-color="#0b0e14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="55%" cy="62%" r="48%">
+      <stop offset="0%" stop-color="#c99748" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#b53226" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0d1118" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e3be78"/>
+      <stop offset="100%" stop-color="#b8883a"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="600" height="820" fill="url(#bg)"/>
+  <rect width="600" height="820" fill="url(#glow)"/>
+
+  <!-- Editorial outer frame -->
+  <rect x="34" y="34" width="532" height="752" fill="none" stroke="#c99748" stroke-opacity="0.38" stroke-width="1.2"/>
+  <rect x="42" y="42" width="516" height="736" fill="none" stroke="#c99748" stroke-opacity="0.14" stroke-width="0.75"/>
+
+  <!-- Subtle geometric neural art -->
+  <g stroke="#d5a95a" stroke-opacity="0.18" fill="none" stroke-width="1.1">
+    <circle cx="320" cy="510" r="155" stroke-dasharray="4 7"/>
+    <circle cx="320" cy="510" r="112" stroke-opacity="0.14"/>
+    <path d="M220,520 C215,455 255,405 315,405 C365,405 405,438 412,482 C428,492 435,515 424,540 C414,562 392,572 368,572 L352,616 L326,616 L328,576 C300,582 262,572 242,548 C228,542 222,532 220,520 Z" stroke-opacity="0.34" stroke-width="1.5"/>
+    <path d="M242,482 C265,468 292,475 304,495 C318,465 348,458 372,472" stroke-opacity="0.26"/>
+    <path d="M254,522 C282,508 310,528 338,510 C362,494 388,505 406,522" stroke-opacity="0.26"/>
+    <path d="M276,440 C295,455 302,478 298,504" stroke-opacity="0.22"/>
+    <path d="M350,425 C346,455 358,478 376,492" stroke-opacity="0.22"/>
+    <line x1="175" y1="455" x2="245" y2="482" stroke-opacity="0.18"/>
+    <line x1="406" y1="470" x2="462" y2="442" stroke-opacity="0.18"/>
+    <line x1="205" y1="575" x2="262" y2="542" stroke-opacity="0.16"/>
+    <line x1="382" y1="556" x2="445" y2="592" stroke-opacity="0.16"/>
+  </g>
+  <g fill="#e3be78">
+    <circle cx="245" cy="482" r="3.2" fill-opacity="0.65"/>
+    <circle cx="304" cy="495" r="3.8" fill-opacity="0.75"/>
+    <circle cx="372" cy="472" r="3.2" fill-opacity="0.65"/>
+    <circle cx="338" cy="510" r="3.4" fill-opacity="0.65"/>
+    <circle cx="262" cy="542" r="2.6" fill-opacity="0.5"/>
+    <circle cx="382" cy="556" r="2.6" fill-opacity="0.5"/>
+    <circle cx="462" cy="442" r="2.2" fill-opacity="0.4"/>
+    <circle cx="175" cy="455" r="2.2" fill-opacity="0.4"/>
+  </g>
+
+  <!-- Eyebrow -->
+  <text x="68" y="112" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="4.2" fill="#e0b56a">SENARYOX  •  GUÍA PRÁCTICA</text>
+
+  <!-- Main Title -->
+  <text x="68" y="182" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="52" font-weight="900" letter-spacing="-1" fill="#ffffff">TRABAJAR</text>
+  <text x="68" y="242" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="52" font-weight="900" letter-spacing="-1" fill="#ffffff">CON LA MENTE</text>
+
+  <!-- Terracotta accent bar -->
+  <rect x="68" y="268" width="168" height="7" rx="1" fill="#c0392b"/>
+
+  <!-- Description -->
+  <text x="68" y="318" font-family="Georgia, serif" font-size="18.5" fill="#d3d8e2">Métodos basados en evidencia científica para</text>
+  <text x="68" y="346" font-family="Georgia, serif" font-size="18.5" fill="#d3d8e2">aprender más rápido, construir disciplina</text>
+  <text x="68" y="374" font-family="Georgia, serif" font-size="18.5" fill="#d3d8e2">sólida, regular tus emociones y blindarte</text>
+  <text x="68" y="402" font-family="Georgia, serif" font-size="18.5" fill="#d3d8e2">frente a la manipulación.</text>
+
+  <!-- Badge pills -->
+  <g font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" letter-spacing="1.6" fill="#eed6a5">
+    <rect x="68" y="446" width="194" height="36" rx="2" fill="#161d27" fill-opacity="0.7" stroke="#c99748" stroke-opacity="0.5"/>
+    <text x="165" y="469" text-anchor="middle">30 CAPÍTULOS • 8 PARTES</text>
+
+    <rect x="274" y="446" width="212" height="36" rx="2" fill="#161d27" fill-opacity="0.7" stroke="#c99748" stroke-opacity="0.5"/>
+    <text x="380" y="469" text-anchor="middle">148 ESTUDIOS CIENTÍFICOS</text>
+
+    <rect x="68" y="494" width="232" height="36" rx="2" fill="#161d27" fill-opacity="0.7" stroke="#c99748" stroke-opacity="0.5"/>
+    <text x="184" y="517" text-anchor="middle">CUADERNO PRÁCTICO 30 DÍAS</text>
+  </g>
+
+  <!-- Bottom divider & imprint -->
+  <line x1="68" y1="696" x2="532" y2="696" stroke="#ffffff" stroke-opacity="0.16"/>
+  <text x="68" y="738" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="4" fill="#ffffff">SENARYO<tspan fill="url(#gold)">X</tspan></text>
+  <text x="532" y="735" text-anchor="end" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#9aa4b5">Edición completa en español • 2026</text>
+</svg>

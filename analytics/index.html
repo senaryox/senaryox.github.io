@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>SenaryoX Analytics — Acceso Protegido por Clave</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="stylesheet" href="analytics.css" />
+</head>
+<body>
+  <!-- Key-Only Gate (no bypass button, no dashboard DOM rendered until verified) -->
+  <main class="gate-screen" id="gateScreen">
+    <div class="gate-card">
+      <div class="gate-logo">
+        <span class="mark">S</span>
+        <span>SENARYO<b>X</b> <small>ANALYTICS</small></span>
+      </div>
+      <div class="lock-pill">Acceso exclusivo mediante clave SHA-256</div>
+      <h1>Panel privado de SenaryoX</h1>
+      <p class="gate-desc">
+        Introduce tu clave maestra de acceso para desbloquear la analítica en tiempo real, ventas (Bizum / Tarjeta) y atribución de campañas de YouTube.
+      </p>
+      <form id="unlockForm" autocomplete="off">
+        <label class="gate-label" for="keyInput">Clave de acceso</label>
+        <input id="keyInput" type="password" placeholder="SX-XXXXXXXX-XXXXXXXX-XXXXXXXX" required />
+        <label class="remember-row">
+          <input type="checkbox" id="rememberPc" checked />
+          <span>Mantener este PC desbloqueado siempre (acceso sin clave en este navegador)</span>
+        </label>
+        <div class="gate-error" id="gateError" hidden>Clave incorrecta. Verifica tu clave maestra privada.</div>
+        <button class="btn-gold" type="submit">Desbloquear panel</button>
+      </form>
+      <div class="gate-foot">
+        <a href="../">← Volver al sitio principal SenaryoX</a>
+        <span>Solo se almacena el hash SHA-256 en GitHub</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Authenticated Dashboard Root (empty until unlocked) -->
+  <div id="dashboardRoot" hidden></div>
+
+  <script src="../config.js"></script>
+  <script src="auth-config.js"></script>
+  <script src="analytics.js"></script>
+</body>
+</html>
