@@ -118,6 +118,21 @@
     return loadLiveEvents();
   }
 
+  const EVENT_LABELS = {
+    page_view: "Sayfa ziyareti",
+    chapter_open: "Bölüm açma",
+    checkout_open: "Ödeme ekranı",
+    purchase_completed: "Satın alma",
+    workbook_open: "Çalışma defteri",
+    cta_click: "Buton tıklama"
+  };
+  const SOURCE_LABELS = { direct: "Doğrudan", organic: "Organik", youtube: "YouTube", none: "—" };
+  const DEVICE_LABELS = { desktop: "Masaüstü", mobile: "Mobil" };
+  const PLAN_LABELS = { digital: "Dijital", complete: "Tam Paket", pro: "Pro", bizum: "Bizum", card: "Kart", wallet: "Cüzdan", paypal: "PayPal" };
+  const trEvent = (e) => EVENT_LABELS[e] || e;
+  const trSrc = (s) => SOURCE_LABELS[s] || s;
+  const trDev = (d) => DEVICE_LABELS[d] || d || "—";
+
   function fmtEur(n) {
     return `€${Number(n || 0).toFixed(2).replace(".", ",")}`;
   }
@@ -196,15 +211,15 @@
         <div class="wrap top-inner">
           <div class="top-logo">
             <span class="mark">S</span>
-            <span>SENARYO<b>X</b> <small>ANALYTICS</small></span>
+            <span>SENARYO<b>X</b> <small>ANALİTİK</small></span>
           </div>
           <div class="top-actions">
-            <span class="status-chip">✓ PC de confianza activo (sin clave)</span>
-            <button class="btn-sec ${dataMode === "live" ? "active" : ""}" id="btnModeLive" type="button">Datos reales (${liveCount})</button>
-            <button class="btn-sec ${dataMode === "sample" ? "active" : ""}" id="btnModeSample" type="button">Simulación España</button>
-            <button class="btn-sec" id="btnExportCsv" type="button">Exportar CSV</button>
-            <button class="btn-sec" id="btnOpenSite" type="button">Ir al sitio ↗</button>
-            <button class="btn-danger" id="btnLock" type="button">Bloquear</button>
+            <span class="status-chip">✓ Güvenilir PC aktif (anahtarsız)</span>
+            <button class="btn-sec ${dataMode === "live" ? "active" : ""}" id="btnModeLive" type="button">Gerçek veriler (${liveCount})</button>
+            <button class="btn-sec ${dataMode === "sample" ? "active" : ""}" id="btnModeSample" type="button">İspanya Simülasyonu</button>
+            <button class="btn-sec" id="btnExportCsv" type="button">CSV Dışa Aktar</button>
+            <button class="btn-sec" id="btnOpenSite" type="button">Siteye git ↗</button>
+            <button class="btn-danger" id="btnLock" type="button">Kilitle</button>
           </div>
         </div>
       </header>
@@ -212,44 +227,44 @@
       <main class="wrap dash-body">
         <div class="mode-banner">
           <div>
-            <strong>${dataMode === "live" ? "MODO DATOS REALES (LOCAL + WEBHOOK):" : "MODO SIMULACIÓN (DEMOSTRACIÓN):"}</strong>
+            <strong>${dataMode === "live" ? "GERÇEK VERİ MODU (YEREL + WEBHOOK):" : "SİMÜLASYON MODU (DEMO):"}</strong>
             ${dataMode === "live"
-              ? `Mostrando eventos reales capturados en este navegador (${liveCount} eventos). Para capturar tráfico global de todos los visitantes de GitHub Pages, pega tu endpoint de Cloudflare Worker o Supabase en <code>config.js</code>.`
-              : "Mostrando un conjunto de muestra realista del mercado español y campañas de YouTube Shorts para validar gráficos y embudos."}
+              ? `Bu tarayıcıda yakalanan gerçek olaylar gösteriliyor (${liveCount} olay). GitHub Pages üzerindeki tüm ziyaretçilerin trafiğini toplamak için Cloudflare Worker veya Supabase adresinizi <code>config.js</code> içine yapıştırın.`
+              : "Grafikleri ve hunileri test etmek için İspanya pazarına ve YouTube Shorts kampanyalarına ait gerçekçi örnek veri seti gösteriliyor."}
           </div>
-          <button class="btn-sec" id="btnClearLive" type="button">Reiniciar datos reales</button>
+          <button class="btn-sec" id="btnClearLive" type="button">Gerçek verileri sıfırla</button>
         </div>
 
         <section class="kpi-grid">
-          <div class="kpi"><span>Visitas totales</span><strong>${views.length}</strong><small>Últimos 14 días</small></div>
-          <div class="kpi"><span>Sesiones únicas</span><strong>${uniqueSids}</strong><small>Web + móvil</small></div>
-          <div class="kpi"><span>Conversión</span><strong>${convRate}%</strong><small>Visita → compra</small></div>
-          <div class="kpi"><span>Ingresos (IVA incl.)</span><strong>${fmtEur(revenue)}</strong><small>${purchases.length} pedidos</small></div>
-          <div class="kpi"><span>Ticket medio</span><strong>${fmtEur(aov)}</strong><small>Mercado España</small></div>
-          <div class="kpi"><span>Lecturas de capítulo</span><strong>${chOpens.length}</strong><small>Interés real</small></div>
+          <div class="kpi"><span>Toplam ziyaret</span><strong>${views.length}</strong><small>Son 14 gün</small></div>
+          <div class="kpi"><span>Tekil oturum</span><strong>${uniqueSids}</strong><small>Web + mobil</small></div>
+          <div class="kpi"><span>Dönüşüm oranı</span><strong>${convRate}%</strong><small>Ziyaret → satın alma</small></div>
+          <div class="kpi"><span>Gelir (KDV dahil)</span><strong>${fmtEur(revenue)}</strong><small>${purchases.length} sipariş</small></div>
+          <div class="kpi"><span>Ortalama sepet</span><strong>${fmtEur(aov)}</strong><small>İspanya pazarı</small></div>
+          <div class="kpi"><span>Bölüm okumaları</span><strong>${chOpens.length}</strong><small>Gerçek ilgi</small></div>
         </section>
 
         <section class="grid-2">
           <div class="card">
-            <h2>Tráfico diario (últimos 14 días)</h2>
-            <p class="card-sub">Visitas registradas por fecha UTC.</p>
+            <h2>Günlük trafik (son 14 gün)</h2>
+            <p class="card-sub">UTC tarihine göre kaydedilen ziyaretler.</p>
             <div class="bar-chart">
               ${dayKeys.map((k) => {
                 const v = dayMap[k];
                 const h = Math.max(3, Math.round((v / maxDay) * 100));
-                return `<div class="bar-col" title="${k}: ${v} visitas"><div class="bar" style="height:${h}%"></div><span>${k.slice(8)}</span></div>`;
+                return `<div class="bar-col" title="${k}: ${v} ziyaret"><div class="bar" style="height:${h}%"></div><span>${k.slice(8)}</span></div>`;
               }).join("")}
             </div>
           </div>
 
           <div class="card">
-            <h2>Embudo de conversión</h2>
-            <p class="card-sub">Desde la visita hasta el pago confirmado.</p>
+            <h2>Dönüşüm hunisi</h2>
+            <p class="card-sub">Ziyaretten onaylanan ödemeye kadar.</p>
             ${[
-              ["1. Visita a SenaryoX", views.length, 100],
-              ["2. Lectura de capítulo", chOpens.length, views.length ? Math.min(100, Math.round((chOpens.length / views.length) * 100)) : 0],
-              ["3. Apertura de checkout", checkouts.length, views.length ? Math.min(100, Math.round((checkouts.length / views.length) * 100)) : 0],
-              ["4. Compra completada", purchases.length, views.length ? Math.min(100, Math.round((purchases.length / views.length) * 100)) : 0]
+              ["1. SenaryoX ziyareti", views.length, 100],
+              ["2. Bölüm okuma", chOpens.length, views.length ? Math.min(100, Math.round((chOpens.length / views.length) * 100)) : 0],
+              ["3. Ödeme ekranını açma", checkouts.length, views.length ? Math.min(100, Math.round((checkouts.length / views.length) * 100)) : 0],
+              ["4. Tamamlanan satış", purchases.length, views.length ? Math.min(100, Math.round((purchases.length / views.length) * 100)) : 0]
             ].map(([lbl, val, pct]) => `
               <div class="funnel-row">
                 <div class="funnel-meta"><span>${lbl}</span><strong>${val} (${pct}%)</strong></div>
@@ -261,30 +276,30 @@
 
         <section class="grid-eq">
           <div class="card">
-            <h2>Atribución YouTube Ads y UTM</h2>
-            <p class="card-sub">Rendimiento por fuente, formato (Shorts / Video) y campaña.</p>
+            <h2>YouTube Reklamları ve UTM Atıfı</h2>
+            <p class="card-sub">Kaynak, format (Shorts / Video) ve kampanyaya göre performans.</p>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Fuente</th><th>Medio</th><th>Campaña</th><th>Visitas</th><th>Ventas</th><th>Ingresos</th></tr></thead>
+                <thead><tr><th>Kaynak</th><th>Ortam</th><th>Kampanya</th><th>Ziyaret</th><th>Satış</th><th>Gelir</th></tr></thead>
                 <tbody>
                   ${campRows.length ? campRows.map((c) => `
                     <tr>
-                      <td><strong>${esc(c.src)}</strong></td>
-                      <td>${esc(c.med)}</td>
-                      <td>${esc(c.camp)}</td>
+                      <td><strong>${esc(trSrc(c.src))}</strong></td>
+                      <td>${esc(trSrc(c.med))}</td>
+                      <td>${esc(c.camp === "none" ? "—" : c.camp)}</td>
                       <td>${c.views}</td>
                       <td>${c.buys}</td>
                       <td><strong>${fmtEur(c.rev)}</strong></td>
                     </tr>
-                  `).join("") : `<tr><td colspan="6" style="color:var(--muted);">Aún no hay visitas con UTM. Usa el generador de abajo.</td></tr>`}
+                  `).join("") : `<tr><td colspan="6" style="color:var(--muted);">Henüz UTM'li ziyaret yok. Aşağıdaki oluşturucuyu kullanın.</td></tr>`}
                 </tbody>
               </table>
             </div>
           </div>
 
           <div class="card">
-            <h2>Métodos de pago preferidos (España)</h2>
-            <p class="card-sub">Desglose de pedidos por pasarela seleccionada.</p>
+            <h2>Tercih edilen ödeme yöntemleri (İspanya)</h2>
+            <p class="card-sub">Seçilen ödeme yöntemine göre sipariş dağılımı.</p>
             ${[
               ["Bizum", payCount.bizum, "#00cfd4"],
               ["Visa / Mastercard", payCount.card, "#d4a353"],
@@ -294,69 +309,69 @@
               const pct = Math.round((val / payTotal) * 100);
               return `
                 <div class="funnel-row">
-                  <div class="funnel-meta"><span>${name}</span><strong>${val} pedidos (${pct}%)</strong></div>
+                  <div class="funnel-meta"><span>${name}</span><strong>${val} sipariş (${pct}%)</strong></div>
                   <div class="funnel-track"><div class="funnel-fill" style="width:${pct}%;background:${col};"></div></div>
                 </div>
               `;
             }).join("")}
 
-            <h2 style="margin-top:24px;">Capítulos más leídos</h2>
-            <p class="card-sub">Retención e interés editorial.</p>
+            <h2 style="margin-top:24px;">En çok okunan bölümler</h2>
+            <p class="card-sub">Okuyucu bağlılığı ve içerik ilgisi.</p>
             ${topCh.length ? topCh.map(([id, cnt]) => `
               <div class="funnel-row">
-                <div class="funnel-meta"><span>Capítulo ${esc(id)}</span><strong>${cnt}</strong></div>
+                <div class="funnel-meta"><span>Bölüm ${esc(id)}</span><strong>${cnt}</strong></div>
                 <div class="funnel-track"><div class="funnel-fill" style="width:${Math.round((cnt / maxCh) * 100)}%"></div></div>
               </div>
-            `).join("") : `<p style="color:var(--muted);font-size:0.84rem;">Abre capítulos en el sitio principal para ver estadísticas reales.</p>`}
+            `).join("") : `<p style="color:var(--muted);font-size:0.84rem;">Gerçek istatistikleri görmek için ana sitede bölümleri açın.</p>`}
           </div>
         </section>
 
         <section class="grid-eq">
           <div class="card">
-            <h2>Generador de enlaces UTM (YouTube Shorts y Videos)</h2>
-            <p class="card-sub">Crea enlaces con seguimiento automático para tus anuncios en España.</p>
+            <h2>UTM Bağlantı Oluşturucu (YouTube Shorts ve Videolar)</h2>
+            <p class="card-sub">İspanya reklamlarınız için otomatik takipli bağlantılar oluşturun.</p>
             <div class="utm-grid">
               <select id="utmMedium">
-                <option value="shorts">shorts (YouTube Shorts)</option>
-                <option value="in_stream">in_stream (Anuncio vídeo)</option>
-                <option value="video_desc">video_desc (Descripción)</option>
-                <option value="pinned_comment">pinned_comment (Comentario fijado)</option>
+                <option value="shorts">YouTube Shorts</option>
+                <option value="in_stream">Video reklamı (In-Stream)</option>
+                <option value="video_desc">Video açıklaması</option>
+                <option value="pinned_comment">Sabitlenen yorum</option>
               </select>
-              <input id="utmCampaign" value="es_detector_humo" placeholder="nombre_campana" />
-              <input id="utmBase" value="${esc(CFG.siteUrl)}/" placeholder="https://senaryox.github.io/" />
+              <input id="utmCampaign" value="es_detector_humo" placeholder="kampanya_adi" />
+              <input id="utmBase" value="${esc(CFG.siteUrl)}/" placeholder="https://senaryox.pages.dev/" />
             </div>
             <div class="utm-out">
               <input id="utmResult" class="out-input" readonly />
-              <button class="btn-sec" id="btnCopyUtm" type="button">Copiar</button>
+              <button class="btn-sec" id="btnCopyUtm" type="button">Kopyala</button>
             </div>
           </div>
 
           <div class="card">
-            <h2>Seguridad de clave maestra</h2>
-            <p class="card-sub">Este panel usa verificación SHA-256 sin exponer la clave en GitHub.</p>
-            <button class="btn-sec" id="btnGenNewKey" type="button">Generar nueva clave y hash SHA-256</button>
+            <h2>Ana anahtar güvenliği</h2>
+            <p class="card-sub">Bu panel, anahtarı GitHub'da göstermeden SHA-256 doğrulaması kullanır.</p>
+            <button class="btn-sec" id="btnGenNewKey" type="button">Yeni anahtar ve SHA-256 özeti oluştur</button>
             <div class="sec-box" id="keyRotBox" hidden></div>
           </div>
         </section>
 
         <section class="card">
-          <h2>Registro de eventos recientes</h2>
-          <p class="card-sub">Últimas 20 interacciones registradas.</p>
+          <h2>Son olay kayıtları</h2>
+          <p class="card-sub">Kaydedilen son 20 etkileşim.</p>
           <div class="table-wrap event-log">
             <table>
-              <thead><tr><th>Fecha</th><th>Evento</th><th>Fuente</th><th>Detalle</th><th>Dispositivo</th></tr></thead>
+              <thead><tr><th>Tarih</th><th>Olay</th><th>Kaynak</th><th>Detay</th><th>Cihaz</th></tr></thead>
               <tbody>
                 ${recent.length ? recent.map((e) => {
                   const cls = e.event === "purchase_completed" ? "buy" : e.event === "checkout_open" ? "co" : "";
-                  const detail = e.amount ? `${fmtEur(e.amount)} (${e.method || e.plan_id || ""})` : e.chapter_id ? `Cap. ${e.chapter_id}` : e.module || e.page || "—";
+                  const detail = e.amount ? `${fmtEur(e.amount)} (${PLAN_LABELS[e.method] || PLAN_LABELS[e.plan_id] || e.method || e.plan_id || ""})` : e.chapter_id ? `Böl. ${e.chapter_id}` : e.module || e.page || "—";
                   return `<tr>
                     <td>${esc((e.ts || "").replace("T", " ").slice(0, 19))}</td>
-                    <td><span class="ev-badge ${cls}">${esc(e.event)}</span></td>
-                    <td>${esc(e.utm_source || "direct")} / ${esc(e.utm_medium || "organic")}</td>
+                    <td><span class="ev-badge ${cls}">${esc(trEvent(e.event))}</span></td>
+                    <td>${esc(trSrc(e.utm_source || "direct"))} / ${esc(trSrc(e.utm_medium || "organic"))}</td>
                     <td>${esc(detail)}</td>
-                    <td>${esc(e.device || "—")}</td>
+                    <td>${esc(trDev(e.device))}</td>
                   </tr>`;
-                }).join("") : `<tr><td colspan="5" style="color:var(--muted);">No hay eventos reales todavía. Visita el sitio principal para generar datos en vivo.</td></tr>`}
+                }).join("") : `<tr><td colspan="5" style="color:var(--muted);">Henüz gerçek olay yok. Canlı veri üretmek için ana siteyi ziyaret edin.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -373,7 +388,7 @@
       location.reload();
     });
     $("#btnClearLive").addEventListener("click", () => {
-      if (confirm("¿Seguro que deseas borrar los eventos reales almacenados en este navegador?")) {
+      if (confirm("Bu tarayıcıda saklanan gerçek olayları silmek istediğinize emin misiniz?")) {
         localStorage.removeItem(CFG.analytics.storageKey);
         renderDashboard();
       }
@@ -399,8 +414,8 @@
     $("#utmBase").addEventListener("input", updateUtm);
     $("#btnCopyUtm").addEventListener("click", () => {
       navigator.clipboard?.writeText($("#utmResult").value).catch(() => {});
-      $("#btnCopyUtm").textContent = "¡Copiado!";
-      setTimeout(() => { $("#btnCopyUtm").textContent = "Copiar"; }, 1800);
+      $("#btnCopyUtm").textContent = "Kopyalandı!";
+      setTimeout(() => { $("#btnCopyUtm").textContent = "Kopyala"; }, 1800);
     });
     updateUtm();
 
@@ -414,9 +429,9 @@
       const box = $("#keyRotBox");
       box.hidden = false;
       box.innerHTML = `
-        <strong>Nueva clave privada (guárdala SOLO en tu PC):</strong>
+        <strong>Yeni özel anahtar (YALNIZCA kendi bilgisayarınızda saklayın):</strong>
         <code>${newKey}</code>
-        <strong style="display:block;margin-top:10px;">Nuevo hash SHA-256 (pegar en analytics/auth-config.js):</strong>
+        <strong style="display:block;margin-top:10px;">Yeni SHA-256 özeti (analytics/auth-config.js içine yapıştırın):</strong>
         <code>${newHash}</code>
       `;
     });
