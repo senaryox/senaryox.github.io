@@ -5,16 +5,16 @@
  * 1) Crea tu cuenta en Gumroad (https://gumroad.com) — actúa como Merchant of Record
  *    (calcula y liquida el IVA 21% español/UE automáticamente; 10% + $0,50 por venta directa).
  * 2) Crea 3 productos digitales en Gumroad (€14,90 / €24,90 / €49,00) y configura la
- *    URL de redirección tras compra: https://jjsnicat.github.io/senaryox/success.html?plan=complete
+ *    URL de redirección tras compra: https://senaryox.github.io/success.html?plan=complete
  * 3) Pega tus enlaces reales de Gumroad debajo en `checkoutUrl` y cambia `demoMode: false`.
  */
 window.SENARYOX_CONFIG = {
   brand: "SenaryoX",
   tagline: "Trabajar con la Mente",
   subtitle: "Guía Práctica de Neurociencia y Psicología Aplicada",
-  domain: "jjsnicat.github.io/senaryox",
+  domain: "senaryox.github.io",
   customDomain: "senaryox.es",
-  siteUrl: "https://jjsnicat.github.io/senaryox",
+  siteUrl: "https://senaryox.github.io",
   supportEmail: "hola@senaryox.es",
   locale: "es-ES",
   currency: "EUR",
