@@ -24,7 +24,7 @@ window.SENARYOX_CONFIG = {
   // Configuración de pagos con Gumroad (Merchant of Record, IVA España/UE automático)
   payments: {
     provider: "gumroad", // 'gumroad' | 'stripe-managed' | 'stripe-es' | 'paddle'
-    demoMode: true, // Cambia a false al conectar tus enlaces reales de Gumroad
+    demoMode: false, // Cambia a false al conectar tus enlaces reales de Gumroad
     methods: [
       {
         id: "card",
@@ -55,7 +55,7 @@ window.SENARYOX_CONFIG = {
         price: 14.90,
         oldPrice: 29.00,
         badge: "Acceso inmediato",
-        checkoutUrl: "", // Pega aquí tu enlace Gumroad (€14,90)
+        checkoutUrl: "https://snicat.gumroad.com/l/mncdja", // Pega aquí tu enlace Gumroad (€14,90)
         features: [
           "Los 30 capítulos completos en español (8 Partes)",
           "Lectura web optimizada para móvil, tablet y PC",
@@ -71,7 +71,7 @@ window.SENARYOX_CONFIG = {
         oldPrice: 49.00,
         badge: "Más popular en España",
         popular: true,
-        checkoutUrl: "", // Pega aquí tu enlace Gumroad (€24,90)
+        checkoutUrl: "https://snicat.gumroad.com/l/ktentn", // Pega aquí tu enlace Gumroad (€24,90)
         features: [
           "Todo lo incluido en la Edición Digital",
           "Cuaderno interactivo de 30 días (9 módulos)",
@@ -87,7 +87,7 @@ window.SENARYOX_CONFIG = {
         price: 49.00,
         oldPrice: 89.00,
         badge: "Mejor valor",
-        checkoutUrl: "", // Pega aquí tu enlace Gumroad (€49,00)
+        checkoutUrl: "https://snicat.gumroad.com/l/jcgiyo", // Pega aquí tu enlace Gumroad (€49,00)
         features: [
           "Todo lo incluido en la Edición Completa",
           "Licencia de impresión en alta resolución (PDF/Print)",
