@@ -3,4 +3,4 @@ Allow: /
 Disallow: /analytics/
 Disallow: /success.html
 
-Sitemap: https://senaryox.github.io/sitemap.xml
+Sitemap: https://senaryox.pages.dev/sitemap.xml
