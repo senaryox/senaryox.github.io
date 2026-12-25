@@ -48,11 +48,37 @@
     try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
   }
 
-  // ---------- Analytics Tracker ----------
+  // ---------- Analytics Tracker (Instant + Micro-Batched Real-Time) ----------
+  const IMMEDIATE_EVENTS = new Set([
+    "page_view",
+    "checkout_open",
+    "checkout_redirect",
+    "purchase_completed",
+    "illusion_try",
+    "quiz_complete",
+    "audio_preview_play",
+    "audio_preview_complete",
+    "checkout_upgrade_bump",
+    "paywall_cta_click",
+    "exit_modal_open"
+  ]);
+  let remoteQueue = [];
+  let flushTimer = null;
+
   function getUtm() {
     const p = new URLSearchParams(window.location.search);
+    let refSource = "direct";
+    try {
+      const ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : "";
+      if (ref.includes("youtube") || ref.includes("youtu.be")) refSource = "youtube";
+      else if (ref.includes("instagram")) refSource = "instagram";
+      else if (ref.includes("tiktok")) refSource = "tiktok";
+      else if (ref.includes("google")) refSource = "google";
+      else if (ref.includes("whatsapp") || ref.includes("wa.me")) refSource = "whatsapp";
+      else if (ref && ref !== window.location.hostname) refSource = ref;
+    } catch {}
     const utm = {
-      source: p.get("utm_source") || sessionStorage.getItem("sx_utm_source") || (document.referrer.includes("youtube") ? "youtube" : "direct"),
+      source: p.get("utm_source") || sessionStorage.getItem("sx_utm_source") || refSource,
       medium: p.get("utm_medium") || sessionStorage.getItem("sx_utm_medium") || "organic",
       campaign: p.get("utm_campaign") || sessionStorage.getItem("sx_utm_campaign") || "none"
     };
@@ -71,10 +97,32 @@
     return sid;
   }
 
+  function flushRemoteQueue(useBeacon = false) {
+    if (flushTimer) {
+      clearTimeout(flushTimer);
+      flushTimer = null;
+    }
+    if (!CFG.analytics.remoteEndpoint || !remoteQueue.length) return;
+    const batch = remoteQueue.splice(0, 30);
+    const body = JSON.stringify(batch.length === 1 ? batch[0] : { batch });
+    if (useBeacon && navigator.sendBeacon) {
+      try {
+        const blob = new Blob([body], { type: "text/plain;charset=UTF-8" });
+        if (navigator.sendBeacon(CFG.analytics.remoteEndpoint, blob)) return;
+      } catch {}
+    }
+    fetch(CFG.analytics.remoteEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+      keepalive: true
+    }).catch(() => {});
+  }
+
   function track(eventName, props = {}) {
     const utm = getUtm();
     const evt = {
-      id: "e_" + Math.random().toString(36).slice(2, 9),
+      id: "e_" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3),
       ts: new Date().toISOString(),
       event: eventName,
       sid: getSessionId(),
@@ -92,13 +140,171 @@
     saveJson(key, arr);
 
     if (CFG.analytics.remoteEndpoint) {
-      fetch(CFG.analytics.remoteEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(evt),
-        keepalive: true
-      }).catch(() => {});
+      remoteQueue.push(evt);
+      if (IMMEDIATE_EVENTS.has(eventName) || remoteQueue.length >= 10) {
+        if (flushTimer) clearTimeout(flushTimer);
+        flushTimer = setTimeout(() => flushRemoteQueue(false), 120);
+      } else if (!flushTimer) {
+        flushTimer = setTimeout(() => flushRemoteQueue(false), 1200);
+      }
     }
+  }
+
+  // ---------- Silent Live Behavior Tracker (Sections, Scroll, Heartbeat, Exit) ----------
+  function initLiveBehaviorTracker() {
+    const SECTIONS = [
+      { sel: "#top", id: "hero", label: "Üst Giriş (Hero)" },
+      { sel: "#prueba-mente", id: "prueba-mente", label: "10 sn İllüzyon Testi" },
+      { sel: ".mirror-section", id: "espejo", label: "23:40 Ağrı Aynası" },
+      { sel: ".intro-band", id: "audio-extracto", label: "60 sn Sesli Önizleme" },
+      { sel: "#diagnostico", id: "diagnostico", label: "45 sn Beyin Testi" },
+      { sel: "#interior", id: "interior", label: "Açık Kitap Önizleme" },
+      { sel: "#contenido", id: "contenido", label: "30 Bölüm İçindekiler" },
+      { sel: "#transformacion", id: "transformacion", label: "30 Günlük Dönüşüm" },
+      { sel: "#lector", id: "lector", label: "Kitap Okuyucu" },
+      { sel: "#cuaderno", id: "cuaderno", label: "30 Günlük Çalışma Defteri" },
+      { sel: "#formulas", id: "formulas", label: "20 Anti-Manipülasyon Formülü" },
+      { sel: "#fuentes", id: "fuentes", label: "148 Bilimsel Kaynak" },
+      { sel: "#calculadora", id: "calculadora", label: "Kayıp Maliyet & Bonuslar" },
+      { sel: "#precios", id: "precios", label: "Fiyatlar ve Paketler" },
+      { sel: "#faq", id: "faq", label: "Sıkça Sorulan Sorular" },
+      { sel: ".final-cta-band", id: "final-cta", label: "Kapanış Satış Bölümü" }
+    ];
+
+    let activeSection = { id: "hero", label: "Üst Giriş (Hero)" };
+    let maxScrollPct = 0;
+    const seenSections = new Set(["hero"]);
+    const sectionTimers = new Map();
+    const scrollMilestones = new Set();
+    let engagedMs = 0;
+    let visibleSince = document.hidden ? 0 : Date.now();
+    let exitSent = false;
+
+    function getEngagedSeconds() {
+      const live = !document.hidden && visibleSince ? Date.now() - visibleSince : 0;
+      return Math.max(1, Math.round((engagedMs + live) / 1000));
+    }
+
+    function computeScrollPct() {
+      const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      return Math.min(100, Math.max(0, Math.round((window.scrollY / docH) * 100)));
+    }
+
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const meta = entry.target.__sxSectionMeta;
+            if (!meta) return;
+            if (entry.isIntersecting) {
+              activeSection = meta;
+              if (!seenSections.has(meta.id) && !sectionTimers.has(meta.id)) {
+                const t = setTimeout(() => {
+                  sectionTimers.delete(meta.id);
+                  seenSections.add(meta.id);
+                  track("section_view", {
+                    section: meta.id,
+                    section_label: meta.label,
+                    scroll_pct: computeScrollPct()
+                  });
+                }, 650);
+                sectionTimers.set(meta.id, t);
+              }
+            } else if (sectionTimers.has(meta.id)) {
+              clearTimeout(sectionTimers.get(meta.id));
+              sectionTimers.delete(meta.id);
+            }
+          });
+        },
+        { threshold: 0.25 }
+      );
+
+      SECTIONS.forEach((s) => {
+        const el = $(s.sel);
+        if (el) {
+          el.__sxSectionMeta = s;
+          io.observe(el);
+        }
+      });
+    }
+
+    let scrollTick = null;
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (scrollTick) return;
+        scrollTick = setTimeout(() => {
+          scrollTick = null;
+          const pct = computeScrollPct();
+          if (pct > maxScrollPct) maxScrollPct = pct;
+          [25, 50, 75, 90].forEach((m) => {
+            if (pct >= m && !scrollMilestones.has(m)) {
+              scrollMilestones.add(m);
+              track("scroll_depth", { depth: m, section: activeSection.id, section_label: activeSection.label });
+            }
+          });
+        }, 250);
+      },
+      { passive: true }
+    );
+
+    // Passive click watcher for navigation links & main CTAs
+    document.addEventListener(
+      "click",
+      (e) => {
+        const link = e.target.closest("a[href^='#'], .nav-links a, .hero-actions a, .hero-actions button");
+        if (!link) return;
+        const label = (link.textContent || "").trim().replace(/\s+/g, " ").slice(0, 48);
+        const href = link.getAttribute("href") || "";
+        if (label) track("cta_click", { source: href || "hero_btn", label });
+      },
+      { passive: true }
+    );
+
+    // Live presence heartbeat every 25s while tab is visible (up to 15 min)
+    let pingCount = 0;
+    const pingInterval = setInterval(() => {
+      if (document.hidden) return;
+      pingCount++;
+      if (pingCount > 36) {
+        clearInterval(pingInterval);
+        return;
+      }
+      track("active_ping", {
+        active_section: activeSection.id,
+        section_label: activeSection.label,
+        scroll_pct: computeScrollPct(),
+        engaged_s: getEngagedSeconds()
+      });
+    }, 25000);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (visibleSince) {
+          engagedMs += Date.now() - visibleSince;
+          visibleSince = 0;
+        }
+        flushRemoteQueue(true);
+      } else {
+        visibleSince = Date.now();
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      if (exitSent) return;
+      exitSent = true;
+      if (visibleSince) {
+        engagedMs += Date.now() - visibleSince;
+        visibleSince = 0;
+      }
+      track("page_exit", {
+        engaged_s: getEngagedSeconds(),
+        max_scroll_pct: Math.max(maxScrollPct, computeScrollPct()),
+        last_section: activeSection.id,
+        section_label: activeSection.label
+      });
+      flushRemoteQueue(true);
+    });
   }
 
   // ---------- Gold Sparkle Celebration FX ----------
@@ -1437,6 +1643,7 @@
       const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : DEFAULT_DUR;
       updateProgress(1, dur, dur);
       if (capEl) capEl.textContent = "Fin del extracto. Continúa leyendo los Capítulos 1 y 2 gratis abajo ↓";
+      track("audio_preview_complete", { mode: "neural_mp3_es" });
     });
 
     function seekToEvent(e, container) {
@@ -2916,7 +3123,12 @@
     $("#btnOpenConclusion").addEventListener("click", openConclusion);
 
     // Workbook tabs
-    $$(".wb-tab").forEach((b) => b.addEventListener("click", () => renderWorkbook(b.dataset.wb)));
+    $$(".wb-tab").forEach((b) =>
+      b.addEventListener("click", () => {
+        renderWorkbook(b.dataset.wb);
+        track("workbook_open", { tab: b.dataset.wb, label: (b.textContent || "").trim().slice(0, 40) });
+      })
+    );
 
     // Scripts filter
     $("#scriptSearch").addEventListener("input", (e) => renderScripts(e.target.value));
@@ -2969,8 +3181,18 @@
       $("#cookieBar").hidden = true;
     });
 
-    // Track initial page view
-    track("page_view");
+    // Track initial page view (instant) + start live behavior observer
+    let refHost = "direct";
+    try {
+      if (document.referrer) refHost = new URL(document.referrer).hostname.replace(/^www\./, "");
+    } catch {}
+    track("page_view", {
+      referrer: refHost,
+      screen: `${window.innerWidth}x${window.innerHeight}`,
+      lang: navigator.language || "es-ES",
+      hash: window.location.hash || ""
+    });
+    initLiveBehaviorTracker();
   }
 
   document.addEventListener("DOMContentLoaded", init);

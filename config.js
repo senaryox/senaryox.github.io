@@ -104,13 +104,23 @@ window.SENARYOX_CONFIG = {
     }
   },
 
-  // Conector opcional para analítica remota real en GitHub Pages
-  // Sin backend: todos los eventos se guardan en localStorage y se ven en tiempo real en /analytics/
-  // En producción multi-usuario: pega tu endpoint de Cloudflare Worker, Supabase o Formspree/Webhook.
+  // Analítica en tiempo real (Cloudflare Pages Functions + D1)
+  // En producción (senaryox.pages.dev / senaryox.es) envía y lee en el mismo dominio (/api/event, /api/stats).
+  // En pruebas locales (127.0.0.1 / localhost) no ensucia las estadísticas en vivo, pero el panel local lee datos reales de producción.
   analytics: {
     storageKey: "senaryox_analytics_events_v1",
-    remoteEndpoint: "", // Ej: "https://tu-worker.workers.dev/event"
-    remoteReadEndpoint: "", // Ej: "https://tu-worker.workers.dev/stats"
+    remoteEndpoint:
+      typeof window !== "undefined" && window.location && window.location.protocol === "https:"
+        ? (window.location.hostname === "senaryox.pages.dev" || window.location.hostname === "senaryox.es"
+            ? "/api/event"
+            : "https://senaryox.pages.dev/api/event")
+        : "",
+    remoteReadEndpoint:
+      typeof window !== "undefined" && window.location &&
+      (window.location.hostname === "senaryox.pages.dev" || window.location.hostname === "senaryox.es")
+        ? "/api/stats"
+        : "https://senaryox.pages.dev/api/stats",
+    livePollMs: 4000,
     ga4MeasurementId: "", // Ej: "G-XXXXXXXXXX" (opcional)
     freePreviewChapters: [1, 2] // Capítulos gratuitos de muestra antes del paywall
   }
