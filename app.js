@@ -2075,7 +2075,7 @@
     $("#readProgressFill").style.width = `${pct}%`;
   }
 
-  function openChapter(id) {
+  function openChapter(id, silent = false) {
     activeChapterId = id;
     const ch = CHAPTERS.find((c) => c.id === id);
     if (!ch) return;
@@ -2084,7 +2084,9 @@
     contentEl.style.fontSize = `${readerFontSize}px`;
     const mins = estimateReadMin(ch);
 
-    track("chapter_open", { chapter_id: id, chapter_title: ch.title, unlocked: isChapterUnlocked(id) });
+    if (!silent) {
+      track("chapter_open", { chapter_id: id, chapter_title: ch.title, unlocked: isChapterUnlocked(id) });
+    }
 
     if (!isChapterUnlocked(id)) {
       const firstSec = ch.sections && ch.sections[0];
@@ -2932,7 +2934,7 @@
     });
     $("#checkoutModal").hidden = true;
     updateUnlockUI();
-    openChapter(activeChapterId);
+    openChapter(activeChapterId, true);
     renderWorkbook(currentWbTab);
     renderScripts($("#scriptSearch").value);
     spawnGoldBurst(window.innerWidth * 0.5, window.innerHeight * 0.4, 65);
@@ -3050,7 +3052,7 @@
     renderParts();
     renderPricing();
     renderChapterList();
-    openChapter(1);
+    openChapter(1, true);
     renderWorkbook("tracker");
     renderScripts();
     renderRefs();
