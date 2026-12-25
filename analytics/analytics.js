@@ -121,9 +121,29 @@
   const EVENT_LABELS = {
     page_view: "Sayfa ziyareti",
     chapter_open: "Bölüm açma",
+    chapter_completed: "Bölüm tamamlama",
     checkout_open: "Ödeme ekranı",
+    checkout_redirect: "Gumroad yönlendirme",
+    checkout_upgrade_bump: "Paket yükseltme (Order Bump)",
     purchase_completed: "Satın alma",
     workbook_open: "Çalışma defteri",
+    workbook_interaction: "Defter etkileşimi",
+    workbook_vault_hit: "Kilitli defter ilgisi",
+    script_copy: "Formül kopyalama",
+    script_vault_hit: "Kilitli formül ilgisi",
+    illusion_try: "10 sn illüzyon testi",
+    quiz_start: "45 sn beyin testi başlangıç",
+    quiz_complete: "45 sn beyin testi sonuç",
+    paywall_cta_click: "Kilitli bölüm satış tıklama",
+    sticky_cta_click: "Alt bar satış tıklama",
+    exit_modal_open: "Çıkış penceresi gösterimi",
+    spread_view: "Açık kitap önizleme",
+    chat_sim_try: "Manipülasyon simülatörü",
+    loss_calc_interact: "Kayıp maliyet hesaplayıcı",
+    audio_preview_play: "Sesli önizleme dinleme",
+    quiz_share_png: "Story PNG kart indirme",
+    quiz_share_whatsapp: "WhatsApp paylaşım",
+    faq_open: "SSS açma",
     cta_click: "Buton tıklama"
   };
   const SOURCE_LABELS = { direct: "Doğrudan", organic: "Organik", youtube: "YouTube", none: "—" };
@@ -337,6 +357,12 @@
                 <option value="video_desc">Video açıklaması</option>
                 <option value="pinned_comment">Sabitlenen yorum</option>
               </select>
+              <select id="utmAnchor">
+                <option value="#prueba-mente">Hedef: 10 sn İllüzyon (Önerilen)</option>
+                <option value="#diagnostico">Hedef: 45 sn Beyin Testi</option>
+                <option value="#interior">Hedef: Açık Kitap Önizleme</option>
+                <option value="#precios">Hedef: Fiyatlar (Sıcak trafik)</option>
+              </select>
               <input id="utmCampaign" value="es_detector_humo" placeholder="kampanya_adi" />
               <input id="utmBase" value="${esc(CFG.siteUrl)}/" placeholder="https://senaryox.pages.dev/" />
             </div>
@@ -363,7 +389,19 @@
               <tbody>
                 ${recent.length ? recent.map((e) => {
                   const cls = e.event === "purchase_completed" ? "buy" : e.event === "checkout_open" ? "co" : "";
-                  const detail = e.amount ? `${fmtEur(e.amount)} (${PLAN_LABELS[e.method] || PLAN_LABELS[e.plan_id] || e.method || e.plan_id || ""})` : e.chapter_id ? `Böl. ${e.chapter_id}` : e.module || e.page || "—";
+                  const detail = e.amount
+                    ? `${fmtEur(e.amount)} (${PLAN_LABELS[e.method] || PLAN_LABELS[e.plan_id] || e.method || e.plan_id || ""})`
+                    : e.chapter_id
+                      ? `Böl. ${e.chapter_id}`
+                      : e.primary_leak
+                        ? `Profil: ${e.primary_leak}`
+                        : e.test
+                          ? `${e.test}: ${e.answer || ""}`
+                          : e.script_id
+                            ? `Formül #${e.script_id}`
+                            : e.from && e.to
+                              ? `${e.from} → ${e.to}`
+                              : e.source || e.module || e.page || "—";
                   return `<tr>
                     <td>${esc((e.ts || "").replace("T", " ").slice(0, 19))}</td>
                     <td><span class="ev-badge ${cls}">${esc(trEvent(e.event))}</span></td>
@@ -406,10 +444,12 @@
       const base = ($("#utmBase").value || `${CFG.siteUrl}/`).trim();
       const sep = base.includes("?") ? "&" : "?";
       const med = $("#utmMedium").value;
+      const anchor = $("#utmAnchor")?.value || "#prueba-mente";
       const camp = encodeURIComponent($("#utmCampaign").value.trim() || "es_launch");
-      $("#utmResult").value = `${base}${sep}utm_source=youtube&utm_medium=${med}&utm_campaign=${camp}#precios`;
+      $("#utmResult").value = `${base}${sep}utm_source=youtube&utm_medium=${med}&utm_campaign=${camp}${anchor}`;
     }
     $("#utmMedium").addEventListener("change", updateUtm);
+    $("#utmAnchor")?.addEventListener("change", updateUtm);
     $("#utmCampaign").addEventListener("input", updateUtm);
     $("#utmBase").addEventListener("input", updateUtm);
     $("#btnCopyUtm").addEventListener("click", () => {
