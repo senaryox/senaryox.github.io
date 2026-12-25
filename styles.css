@@ -3098,6 +3098,13 @@ h2 {
     padding: 9px 13px;
     font-size: 0.8rem;
   }
+  .open-book {
+    background: linear-gradient(180deg, #fffdf8 0%, #f9f4e8 100%);
+  }
+  .spread-page + .spread-page {
+    border-top: 1.5px dashed rgba(156, 111, 38, 0.28);
+    background: linear-gradient(180deg, rgba(224, 214, 192, 0.34) 0%, rgba(255, 253, 248, 0) 26px);
+  }
 }
 
 @media (max-width: 600px) {
@@ -3216,6 +3223,7 @@ h2 {
     text-align: center;
   }
   .spread-page { padding: 20px 16px; }
+  .sp-running-head { gap: 10px; font-size: 0.61rem; letter-spacing: 0.09em; }
   .sp-callout { margin-bottom: 18px; }
   .spread-cta-row { flex-direction: column; }
   .spread-cta-row .btn { width: 100%; }
