@@ -44,30 +44,35 @@
         `Tu plan «${planObj.name}» ya está desbloqueado en este dispositivo. Disfruta de los 30 capítulos, el cuaderno interactivo de 30 días y las 20 fórmulas verbales.`;
 
       try {
-        const key = (cfg && cfg.analytics && cfg.analytics.storageKey) || "senaryox_analytics_events_v1";
-        const events = JSON.parse(localStorage.getItem(key) || "[]");
-        const evt = {
-          id: "e_" + Math.random().toString(36).slice(2, 9),
-          ts: new Date().toISOString(),
-          event: "purchase_completed",
-          sid: sessionStorage.getItem("sx_sid") || "gumroad_return",
-          utm_source: sessionStorage.getItem("sx_utm_source") || "direct",
-          utm_medium: sessionStorage.getItem("sx_utm_medium") || "organic",
-          utm_campaign: sessionStorage.getItem("sx_utm_campaign") || "none",
-          plan_id: plan,
-          method,
-          amount: planObj.price,
-          device: window.innerWidth < 768 ? "mobile" : "desktop"
-        };
-        events.push(evt);
-        localStorage.setItem(key, JSON.stringify(events));
-        if (cfg && cfg.analytics && cfg.analytics.remoteEndpoint) {
-          fetch(cfg.analytics.remoteEndpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(evt),
-            keepalive: true
-          }).catch(() => {});
+        const saleKey = p.get("sale_id") || p.get("order_id") || `${plan}_${new Date().toISOString().slice(0, 10)}`;
+        const dedupKey = `sx_purchase_logged_${saleKey}`;
+        if (!localStorage.getItem(dedupKey)) {
+          localStorage.setItem(dedupKey, "1");
+          const key = (cfg && cfg.analytics && cfg.analytics.storageKey) || "senaryox_analytics_events_v1";
+          const events = JSON.parse(localStorage.getItem(key) || "[]");
+          const evt = {
+            id: "e_" + Math.random().toString(36).slice(2, 9),
+            ts: new Date().toISOString(),
+            event: "purchase_completed",
+            sid: sessionStorage.getItem("sx_sid") || "gumroad_return",
+            utm_source: sessionStorage.getItem("sx_utm_source") || "direct",
+            utm_medium: sessionStorage.getItem("sx_utm_medium") || "organic",
+            utm_campaign: sessionStorage.getItem("sx_utm_campaign") || "none",
+            plan_id: plan,
+            method,
+            amount: planObj.price,
+            device: window.innerWidth < 768 ? "mobile" : "desktop"
+          };
+          events.push(evt);
+          localStorage.setItem(key, JSON.stringify(events));
+          if (cfg && cfg.analytics && cfg.analytics.remoteEndpoint) {
+            fetch(cfg.analytics.remoteEndpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(evt),
+              keepalive: true
+            }).catch(() => {});
+          }
         }
       } catch {}
     })();
