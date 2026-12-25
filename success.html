@@ -6,16 +6,27 @@
   <meta name="robots" content="noindex" />
   <title>¡Pago confirmado! — SenaryoX</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body style="background:#0d1118;color:#fff;min-height:100vh;display:grid;place-items:center;padding:24px;">
-  <main style="max-width:540px;width:100%;background:#151b26;border:1px solid rgba(201,151,72,0.4);border-radius:16px;padding:38px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,0.5);">
-    <div style="width:62px;height:62px;border-radius:50%;background:rgba(34,197,139,0.16);border:2px solid #22c58b;color:#22c58b;font-size:2rem;display:grid;place-items:center;margin:0 auto 18px;">✓</div>
+<body class="success-body">
+  <main class="success-card">
+    <div class="success-check" aria-hidden="true">✓</div>
     <span class="section-tag tag-gold">Compra confirmada</span>
-    <h1 style="margin:6px 0 12px;font-size:1.9rem;">¡Bienvenido a SenaryoX!</h1>
-    <p id="planMsg" style="color:#cfd6e3;margin:0 0 24px;">Tu edición completa ha quedado desbloqueada en este dispositivo. Ya tienes acceso a los 30 capítulos, el cuaderno interactivo de 30 días, las 20 fórmulas y las 148 referencias científicas.</p>
-    <a href="./#lector" class="btn btn-primary btn-lg btn-block">Empezar a leer ahora →</a>
-    <p style="font-size:0.78rem;color:#9aa4b5;margin-top:16px;">Recibo enviado a tu correo por Stripe / Pasarela segura. Soporte: hola@senaryox.es</p>
+    <h1>¡Bienvenido a SenaryoX!</h1>
+    <p id="planMsg" class="success-msg">
+      Tu edición completa ha quedado desbloqueada en este dispositivo. Ya tienes acceso total a los 30 capítulos, el cuaderno interactivo de 30 días, las 20 fórmulas verbales y las 148 referencias científicas.
+    </p>
+    <div class="success-next-steps">
+      <div><strong>1.</strong> Abre el Capítulo 1 o retoma desde tu diagnóstico</div>
+      <div><strong>2.</strong> Activa tu Tracker de 30 días en el Cuaderno</div>
+      <div><strong>3.</strong> Guarda el correo de Gumroad como respaldo permanente</div>
+    </div>
+    <a href="./#lector" class="btn btn-primary btn-lg btn-block btn-shimmer">Empezar a leer ahora →</a>
+    <a href="./#cuaderno" class="btn btn-outline-light btn-lg btn-block" style="margin-top:10px;">Abrir Cuaderno de 30 días</a>
+    <p class="success-foot">Recibo y factura IVA enviados a tu correo por Gumroad. Soporte: hola@senaryox.es</p>
   </main>
   <script src="config.js"></script>
   <script>
@@ -24,13 +35,13 @@
       const rawPlan = (p.get("plan") || "complete").toLowerCase();
       const valid = ["digital", "complete", "pro"];
       const plan = valid.includes(rawPlan) ? rawPlan : "complete";
-      const method = p.get("method") || "stripe_es";
+      const method = p.get("method") || "card";
       const cfg = window.SENARYOX_CONFIG;
       const planObj = (cfg && cfg.payments && cfg.payments.plans[plan]) || { name: "Edición Completa", price: 24.9 };
 
       localStorage.setItem("senaryox_unlocked_plan_v1", plan);
       document.getElementById("planMsg").textContent =
-        `Tu plan «${planObj.name}» ya está desbloqueado en este dispositivo. Disfruta de los 30 capítulos y el cuaderno interactivo de 30 días.`;
+        `Tu plan «${planObj.name}» ya está desbloqueado en este dispositivo. Disfruta de los 30 capítulos, el cuaderno interactivo de 30 días y las 20 fórmulas verbales.`;
 
       try {
         const key = (cfg && cfg.analytics && cfg.analytics.storageKey) || "senaryox_analytics_events_v1";
@@ -39,7 +50,7 @@
           id: "e_" + Math.random().toString(36).slice(2, 9),
           ts: new Date().toISOString(),
           event: "purchase_completed",
-          sid: sessionStorage.getItem("sx_sid") || "stripe_return",
+          sid: sessionStorage.getItem("sx_sid") || "gumroad_return",
           utm_source: sessionStorage.getItem("sx_utm_source") || "direct",
           utm_medium: sessionStorage.getItem("sx_utm_medium") || "organic",
           utm_campaign: sessionStorage.getItem("sx_utm_campaign") || "none",

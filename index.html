@@ -4,18 +4,97 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SenaryoX — Trabajar con la Mente | Guía Práctica de Neurociencia</title>
-  <meta name="description" content="Guía práctica de neurociencia y psicología aplicada en español: 30 capítulos, 8 partes, 148 estudios científicos y cuaderno interactivo de 30 días. Paga con Bizum, Tarjeta o Apple Pay." />
-  <meta name="theme-color" content="#0d1118" />
+  <meta name="description" content="Guía práctica de neurociencia y psicología aplicada en español: 30 capítulos, 8 partes, 148 estudios científicos, 20 fórmulas anti-manipulación y cuaderno interactivo de 30 días. Pago seguro con Tarjeta, Apple Pay, Google Pay o PayPal." />
+  <meta name="theme-color" content="#070a11" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <meta property="og:title" content="SenaryoX — Trabajar con la Mente" />
-  <meta property="og:description" content="Métodos basados en ciencia para aprender más rápido, construir disciplina, regular emociones y protegerte de la manipulación." />
-  <meta property="og:type" content="website" />
+  <meta property="og:title" content="SenaryoX — Trabajar con la Mente | Guía Práctica de Neurociencia" />
+  <meta property="og:description" content="30 protocolos basados en 148 estudios científicos para dominar tu foco, apagar la ansiedad automática, crear disciplina real y blindarte contra manipulaciones." />
+  <meta property="og:type" content="book" />
+  <meta property="og:url" content="https://senaryox.pages.dev/" />
+  <meta property="og:image" content="https://senaryox.pages.dev/assets/senaryox-og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="es_ES" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SenaryoX — Trabajar con la Mente" />
+  <meta name="twitter:description" content="30 capítulos, 148 estudios científicos, 20 fórmulas anti-manipulación y cuaderno interactivo de 30 días." />
+  <meta name="twitter:image" content="https://senaryox.pages.dev/assets/senaryox-og.jpg" />
+  <link rel="canonical" href="https://senaryox.pages.dev/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Book",
+        "name": "SenaryoX — Trabajar con la Mente",
+        "inLanguage": "es",
+        "bookFormat": "https://schema.org/EBook",
+        "author": { "@type": "Organization", "name": "SenaryoX" },
+        "publisher": { "@type": "Organization", "name": "SenaryoX" },
+        "description": "Guía práctica de neurociencia y psicología aplicada en español: 30 capítulos, 8 partes, 148 estudios científicos verificados, 20 fórmulas verbales anti-manipulación y cuaderno interactivo de 30 días.",
+        "image": "https://senaryox.pages.dev/assets/senaryox-og.jpg",
+        "url": "https://senaryox.pages.dev/",
+        "offers": {
+          "@type": "AggregateOffer",
+          "priceCurrency": "EUR",
+          "lowPrice": "14.90",
+          "highPrice": "49.00",
+          "offerCount": "3",
+          "availability": "https://schema.org/InStock"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Es otro libro de autoayuda con frases motivacionales vacías?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. Cada capítulo se apoya en estudios revisados por pares (148 referencias verificables abiertas en la página antes de comprar)." }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Es un pago único o una suscripción mensual?",
+            "acceptedAnswer": { "@type": "Answer", "text": "100% pago único vía Gumroad con 21% de IVA para España/UE incluido y factura automática, sin suscripciones ni cargos ocultos." }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Hay devoluciones o reembolsos?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Al tratarse de contenido digital con desbloqueo inmediato, todas las ventas son definitivas conforme al art. 103.m TRLGDCU. Por eso tienes los Capítulos 1 y 2 completos, el Escáner Mental y 4 fórmulas abiertos gratis antes de comprar." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Subtle cinematic film grain overlay -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Gold particle burst canvas for celebrations -->
+  <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- Scroll reading hairline -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Ethical Launch Announcement Ribbon (with honest persistent 24h launch window) -->
+  <div class="launch-ribbon" id="launchRibbon">
+    <div class="container launch-ribbon-inner">
+      <span class="ribbon-pill">EDICIÓN LANZAMIENTO 2026</span>
+      <p>
+        <strong>Edición Completa + 3 Bonos (valor €57):</strong>
+        <del>€49,00</del> <strong>€24,90</strong> <span class="ribbon-save">(−49% • IVA incl.)</span>
+      </p>
+      <span class="ribbon-countdown" id="launchCountdown" title="Ventana de precio de lanzamiento">⏳ 23:59:59</span>
+      <a href="#precios" class="ribbon-cta" id="ribbonCta">Asegurar oferta →</a>
+      <button class="ribbon-close" id="closeRibbon" type="button" aria-label="Cerrar aviso">×</button>
+    </div>
+  </div>
+
   <!-- Navigation -->
   <header class="navbar" id="navbar">
     <div class="container nav-inner">
@@ -24,16 +103,17 @@
         <span class="brand-text">SENARYO<span>X</span></span>
       </a>
       <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#prueba-mente">Experimento</a>
+        <a href="#diagnostico">Escáner 45 s</a>
         <a href="#contenido">Índice</a>
-        <a href="#lector">Leer guía</a>
-        <a href="#cuaderno">Cuaderno 30 días</a>
+        <a href="#lector">Leer gratis</a>
+        <a href="#cuaderno">Cuaderno</a>
         <a href="#formulas">20 Fórmulas</a>
-        <a href="#fuentes">148 Estudios</a>
         <a href="#precios">Precios</a>
       </nav>
       <div class="nav-actions">
         <button class="btn btn-ghost btn-sm" id="btnUnlockStatus" type="button">Acceso</button>
-        <button class="btn btn-primary btn-sm" data-open-checkout="complete" type="button">Obtener guía</button>
+        <button class="btn btn-primary btn-sm btn-shimmer magnetic" data-open-checkout="complete" type="button">Desbloquear guía</button>
       </div>
       <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" type="button">
         <span></span><span></span><span></span>
@@ -41,33 +121,71 @@
     </div>
   </header>
 
-  <!-- Hero -->
+  <!-- Cinematic Hero -->
   <section class="hero" id="top">
-    <div class="hero-glow"></div>
+    <canvas class="neural-canvas" id="neuralCanvas" aria-hidden="true"></canvas>
+    <div class="aurora aurora-1" aria-hidden="true"></div>
+    <div class="aurora aurora-2" aria-hidden="true"></div>
+    <div class="aurora aurora-3" aria-hidden="true"></div>
+    <div class="hero-grid-overlay" aria-hidden="true"></div>
+
     <div class="container hero-grid">
       <div class="hero-copy">
-        <div class="eyebrow">SenaryoX • Edición Completa en Español • 2026</div>
-        <h1>Trabajar con la Mente</h1>
-        <div class="accent-bar"></div>
-        <p class="hero-lead">
-          El manual de instrucciones basado en ciencia que nadie te entregó: aprende más rápido, construye disciplina sin pelear contigo mismo, regula tus emociones, blíndate frente a manipulaciones y protege tu energía cerebral.
-        </p>
-        <div class="hero-stats">
-          <div class="stat"><strong>30</strong><span>Capítulos</span></div>
-          <div class="stat"><strong>8</strong><span>Partes prácticas</span></div>
-          <div class="stat"><strong>148</strong><span>Estudios citados</span></div>
-          <div class="stat"><strong>30 días</strong><span>Cuaderno interactivo</span></div>
+        <div class="eyebrow-pill hero-anim" style="--d:0.05s">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>SenaryoX • Neurociencia Aplicada • Edición 2026</span>
         </div>
-        <div class="hero-cta">
-          <button class="btn btn-primary btn-lg" data-open-checkout="complete" type="button">
-            Desbloquear edición completa — €24,90
+
+        <h1 class="hero-anim" style="--d:0.16s">
+          Trabajar con la <span class="hero-italic">Mente</span>
+        </h1>
+        <div class="accent-bar hero-anim-bar" style="--d:0.28s"></div>
+
+        <p class="hero-lead hero-anim" style="--d:0.34s">
+          El manual de instrucciones basado en ciencia que nadie te entregó: apaga la ansiedad automática, construye disciplina sin depender de la fuerza de voluntad, aprende el doble de rápido y blíndate frente a manipulaciones.
+        </p>
+
+        <div class="hero-stats hero-anim" style="--d:0.44s">
+          <div class="stat spotlight-card">
+            <strong data-count="30">30</strong>
+            <span>Capítulos tácticos</span>
+          </div>
+          <div class="stat spotlight-card">
+            <strong data-count="148">148</strong>
+            <span>Estudios citados</span>
+          </div>
+          <div class="stat spotlight-card">
+            <strong data-count="9">9</strong>
+            <span>Herramientas 30 d.</span>
+          </div>
+          <div class="stat spotlight-card">
+            <strong data-count="20">20</strong>
+            <span>Fórmulas verbales</span>
+          </div>
+        </div>
+
+        <div class="hero-cta hero-anim" style="--d:0.54s">
+          <button class="btn btn-primary btn-lg btn-shimmer magnetic" data-open-checkout="complete" type="button">
+            <span>Desbloquear edición completa — €24,90</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
           </button>
-          <a href="#lector" class="btn btn-outline-light btn-lg" id="btnFreePreview">
-            Leer muestra gratis (Caps. 1–2)
+          <a href="#prueba-mente" class="btn btn-outline-light btn-lg magnetic" id="btnHeroQuiz">
+            <span>⚡ Probar experimento mental (10 s)</span>
           </a>
         </div>
-        <div class="payment-trust">
-          <span class="trust-label">Pago seguro con Gumroad:</span>
+
+        <div class="hero-micro-meta hero-anim" style="--d:0.62s">
+          <a href="#lector" class="hero-sample-link" id="btnFreePreview">
+            <span>📖 O lee los Capítulos 1 y 2 gratis ahora mismo</span>
+          </a>
+          <span class="meta-dot">•</span>
+          <span>Pago único (antes €49,00)</span>
+          <span class="meta-dot">•</span>
+          <span>Acceso en 30 segundos</span>
+        </div>
+
+        <div class="payment-trust hero-anim" style="--d:0.70s">
+          <span class="trust-label">Pago protegido vía Gumroad:</span>
           <span class="pay-pill">Visa / Mastercard</span>
           <span class="pay-pill">Apple Pay</span>
           <span class="pay-pill">Google Pay</span>
@@ -75,49 +193,314 @@
           <span class="trust-note">• IVA 21% incluido</span>
         </div>
       </div>
-      <div class="hero-visual">
-        <div class="book-frame">
-          <img src="assets/senaryox-cover.svg" alt="Portada del libro digital SenaryoX Trabajar con la Mente" />
-          <div class="book-badge">
-            <span>Edición España</span>
-            <strong>€24,90 IVA incl.</strong>
+
+      <!-- Luxury 3D Flippable Book Stage -->
+      <div class="hero-visual hero-anim" style="--d:0.26s">
+        <div class="book-stage" id="bookStage">
+          <!-- Orbiting gold astrolabe rings -->
+          <div class="orbital-ring ring-outer" aria-hidden="true"></div>
+          <div class="orbital-ring ring-inner" aria-hidden="true"></div>
+          <div class="book-halo" aria-hidden="true"></div>
+
+          <div class="book-3d" id="book3d">
+            <div class="book-spine" aria-hidden="true">
+              <span>SENARYOX • 2026</span>
+            </div>
+
+            <!-- Front Cover -->
+            <div class="book-face book-front">
+              <img src="assets/senaryox-cover.svg" alt="Portada del libro digital SenaryoX Trabajar con la Mente" />
+              <div class="book-foil-glare" id="bookGlare" aria-hidden="true"></div>
+            </div>
+
+            <!-- Back Cover (revealed on 3D flip!) -->
+            <div class="book-face book-back" aria-hidden="true">
+              <div class="book-back-inner">
+                <span class="bb-tag">CONTRAPORTADA • EDICIÓN 2026</span>
+                <h4>Lo que nadie te enseñó sobre tu propio cerebro</h4>
+                <p>30 capítulos destilados de 148 investigaciones revisadas por pares — desde ansiedad y sueño hasta negociación y defensa ante gaslighting.</p>
+                <ul class="bb-list">
+                  <li><strong>I–II.</strong> Detector de humo y control emocional</li>
+                  <li><strong>III–IV.</strong> Disciplina sin voluntad y aprendizaje 7 d.</li>
+                  <li><strong>V–VI.</strong> Psicología oscura, sueño y foco 90 min</li>
+                  <li><strong>VII–VIII.</strong> Negociación + Cuaderno 30 días</li>
+                </ul>
+                <div class="bb-seal">
+                  <span>148 PAPERS</span>
+                  <strong>SENARYOX PRESS</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="book-pages" aria-hidden="true"></div>
+          </div>
+
+          <button class="book-flip-btn" id="btnFlipBook" type="button" title="Girar el libro 3D para ver la contraportada">
+            <span class="flip-ico" aria-hidden="true">↻</span>
+            <span id="flipLabel">Girar 3D · Ver contraportada</span>
+          </button>
+
+          <div class="floating-card floating-top">
+            <span class="fc-kicker">Precio de lanzamiento</span>
+            <strong>€24,90 <del>€49</del></strong>
+            <small>Solo €0,83/día en tu reto de 30 días</small>
+          </div>
+
+          <div class="floating-card floating-bottom">
+            <span class="fc-icon" aria-hidden="true">✓</span>
+            <div>
+              <strong>Sin humo motivacional</strong>
+              <small>148 estudios verificables • Acceso inmediato</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <a href="#prueba-mente" class="scroll-cue" aria-label="Bajar al experimento mental">
+      <span>Descubre cómo opera tu mente</span>
+      <span class="scroll-mouse" aria-hidden="true"><span></span></span>
+    </a>
+  </section>
+
+  <!-- Infinite Scientific Credibility Marquee -->
+  <section class="marquee-strip" aria-label="Respaldo científico">
+    <div class="marquee-track">
+      <div class="marquee-group">
+        <span>Daniel Kahneman <em>Premio Nobel</em></span><i>◆</i>
+        <span>Antonio Damasio <em>Marcadores Somáticos</em></span><i>◆</i>
+        <span>Matthew Walker <em>Neurociencia del Sueño</em></span><i>◆</i>
+        <span>Matthew Lieberman <em>UCLA · Etiquetado Emocional</em></span><i>◆</i>
+        <span>Roy Baumeister <em>Sesgo de Negatividad</em></span><i>◆</i>
+        <span>Aaron Beck <em>Terapia Cognitiva</em></span><i>◆</i>
+        <span>Joseph LeDoux <em>Doble Vía de Amenaza</em></span><i>◆</i>
+        <span>148 Estudios Revisados por Pares</span><i>◆</i>
+      </div>
+      <div class="marquee-group" aria-hidden="true">
+        <span>Daniel Kahneman <em>Premio Nobel</em></span><i>◆</i>
+        <span>Antonio Damasio <em>Marcadores Somáticos</em></span><i>◆</i>
+        <span>Matthew Walker <em>Neurociencia del Sueño</em></span><i>◆</i>
+        <span>Matthew Lieberman <em>UCLA · Etiquetado Emocional</em></span><i>◆</i>
+        <span>Roy Baumeister <em>Sesgo de Negatividad</em></span><i>◆</i>
+        <span>Aaron Beck <em>Terapia Cognitiva</em></span><i>◆</i>
+        <span>Joseph LeDoux <em>Doble Vía de Amenaza</em></span><i>◆</i>
+        <span>148 Estudios Revisados por Pares</span><i>◆</i>
+      </div>
+    </div>
+  </section>
+
+  <!-- CRO Hook #1: Live 10-Second Cognitive Illusion Demo with Real-Time Reaction Timer -->
+  <section class="section illusion-section" id="prueba-mente">
+    <div class="container">
+      <div class="illusion-card spotlight-card reveal">
+        <div class="illusion-left">
+          <div class="illusion-top-row">
+            <span class="section-tag tag-gold">Experimento en vivo • 10 segundos</span>
+            <span class="live-timer" id="illusionTimer" aria-live="polite">⚡ Reflejo mental · Listo</span>
+          </div>
+          <h2>Comprueba ahora mismo cómo tu cerebro te engaña</h2>
+          <p class="illusion-sub">
+            Antes de leer una sola línea del libro, responde rápido a esta prueba real del <strong>Capítulo 3</strong> (Shane Frederick, 2005 — aplicado en Harvard, Princeton y MIT).
+          </p>
+          <div class="illusion-prompt" id="illusionPrompt"></div>
+          <div class="illusion-result" id="illusionResult" hidden></div>
+        </div>
+
+        <div class="illusion-right">
+          <div class="illusion-insight-box">
+            <div>
+              <span class="insight-kicker">Mapa cerebral del engaño</span>
+              <h3>El error llega disfrazado de certeza absoluta</h3>
+              <p>
+                Tu cerebro decide en milisegundos mediante circuitos automáticos y <em>después</em> inventa una narrativa lógica para hacerte creer que «lo pensaste bien».
+              </p>
+
+              <!-- Animated Dual-Pathway Mini Visual -->
+              <div class="neural-pathway-viz" aria-hidden="true">
+                <div class="np-lane np-fast">
+                  <div class="np-head"><span>Vía rápida (Amígdala / Sist. 1)</span><strong>0,4 s</strong></div>
+                  <div class="np-track"><div class="np-pulse fast"></div></div>
+                </div>
+                <div class="np-lane np-slow">
+                  <div class="np-head"><span>Corteza Prefrontal (Sist. 2)</span><strong>3,0 s</strong></div>
+                  <div class="np-track"><div class="np-pulse slow"></div></div>
+                </div>
+              </div>
+
+              <ul class="insight-list">
+                <li>Por qué una crítica pesa más que 9 elogios (Cap. 1)</li>
+                <li>Por qué tu fuerza de voluntad falla a las 20:00 (Cap. 9)</li>
+                <li>Por qué releer apuntes crea ilusión de saber (Cap. 13)</li>
+                <li>Por qué caes en presiones de falsa urgencia (Cap. 17)</li>
+              </ul>
+            </div>
+            <a href="#diagnostico" class="btn btn-gold btn-sm magnetic">Detectar mis fugas mentales (45 s) →</a>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Midnight contract story band -->
+  <!-- CRO Hook #2: Pain Mirror ("¿Te suena esta escena a las 23:40?") -->
+  <section class="section mirror-section">
+    <div class="container">
+      <div class="section-head center reveal">
+        <span class="section-tag">El patrón silencioso</span>
+        <h2>¿Cuántas de estas 4 escenas vives cada semana?</h2>
+        <p>No es falta de carácter ni «pereza». Son cuatro circuitos cerebrales mal calibrados que casi nadie te enseñó a operar.</p>
+      </div>
+
+      <div class="mirror-grid">
+        <article class="mirror-card spotlight-card reveal" style="--stagger:0ms">
+          <div class="mirror-time">23:40</div>
+          <h3>El contrato de medianoche</h3>
+          <p>Con el móvil al mínimo te prometes que mañana arrancas sin excusas. A las 07:30 despierta una versión cansada que pospone todo otra vez.</p>
+          <span class="mirror-fix">Protocolo en Caps. 8–12</span>
+        </article>
+
+        <article class="mirror-card spotlight-card reveal" style="--stagger:90ms">
+          <div class="mirror-time">02:15</div>
+          <h3>Una crítica borra nueve elogios</h3>
+          <p>Un mensaje seco o un error mínimo se repite en bucle durante horas porque tu «detector de humo» cerebral confunde una tostada quemada con un incendio.</p>
+          <span class="mirror-fix">Protocolo en Caps. 1–6</span>
+        </article>
+
+        <article class="mirror-card spotlight-card reveal" style="--stagger:180ms">
+          <div class="mirror-time">14:30</div>
+          <h3>40 pestañas abiertas, cero avance</h3>
+          <p>Sabes exactamente qué tarea te haría avanzar, pero terminas saltando entre notificaciones con culpa, cansancio mental y residuo de atención.</p>
+          <span class="mirror-fix">Protocolo en Caps. 12, 16 y 22</span>
+        </article>
+
+        <article class="mirror-card spotlight-card reveal" style="--stagger:270ms">
+          <div class="mirror-time">19:10</div>
+          <h3>Decir «sí» mientras por dentro gritas «no»</h3>
+          <p>Te presionan con prisa, silencio punitivo o deuda emocional y cedes para evitar el conflicto —pagando el precio con tu energía toda la semana.</p>
+          <span class="mirror-fix">Protocolo en Caps. 17–20 y 27</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Midnight contract editorial band -->
   <section class="intro-band">
-    <div class="container intro-grid">
+    <div class="container intro-grid reveal">
       <div class="intro-label">
-        <span class="section-tag">Introducción</span>
+        <span class="section-tag">Introducción de la obra</span>
         <h2 id="introTitle">La instrucción que nadie te entregó</h2>
+        <blockquote class="intro-quote">
+          «No te falta fuerza de voluntad: te entregaron la máquina más compleja que poseerás jamás, pero olvidaron adjuntar el manual de usuario.»
+        </blockquote>
+        <div class="intro-kpi-chip">
+          <strong>46,9%</strong>
+          <span>del tiempo despierto tu mente divaga fuera del presente <em>(Killingsworth &amp; Gilbert, Harvard)</em></span>
+        </div>
+
+        <!-- 60-Second Spanish Audio Preview Player -->
+        <div class="audio-preview-card" id="audioPreviewCard">
+          <div class="ap-head">
+            <span class="ap-kicker">🎧 ESCUCHA UN EXTRACTO • 60 SEGUNDOS</span>
+            <span class="ap-time" id="audioTime">0:00 / 1:00</span>
+          </div>
+          <div class="ap-title">«El contrato de medianoche» — Narración en español</div>
+          <div class="ap-controls">
+            <button class="ap-play-btn" id="btnAudioToggle" type="button" aria-label="Reproducir o pausar extracto de audio">▶</button>
+            <div class="audio-wave" id="audioWave" aria-hidden="true"></div>
+            <button class="ap-restart-btn" id="btnAudioRestart" type="button" title="Reiniciar audio" aria-label="Reiniciar">↺</button>
+          </div>
+          <div class="ap-progress"><div class="ap-progress-fill" id="audioProgressFill"></div></div>
+          <p class="ap-caption" id="audioCaption">Pulsa reproducir para escuchar la introducción de SenaryoX.</p>
+        </div>
       </div>
       <div class="intro-body" id="introBody"></div>
     </div>
   </section>
 
-  <!-- 8 Parts Overview -->
+  <!-- CRO Hook #3: 45-Second Personalized Brain Leak Diagnostic Quiz (with Animated SVG Radar Scan!) -->
+  <section class="section dark-band quiz-section" id="diagnostico">
+    <div class="aurora aurora-quiz" aria-hidden="true"></div>
+    <div class="container">
+      <div class="quiz-shell reveal">
+        <div class="quiz-head">
+          <span class="section-tag tag-gold">Diagnóstico interactivo gratuito • 45 segundos</span>
+          <h2>Escáner de Fugas Mentales SenaryoX</h2>
+          <p>Responde 5 preguntas breves para generar tu <strong>Mapa Neuronal de 4 Ejes</strong> y descubrir los capítulos exactos que desactivan tu mayor bloqueo hoy.</p>
+        </div>
+
+        <div class="quiz-stage spotlight-card" id="quizStage"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CRO Trap #13: Luxury 2-Page Open Book Spread Showcase ("Ojea el interior") -->
+  <section class="section spread-section" id="interior">
+    <div class="container">
+      <div class="section-head center reveal">
+        <span class="section-tag">Edición de coleccionista • Por dentro</span>
+        <h2>Ojea la belleza y claridad interior del libro</h2>
+        <p>Nada de bloques interminables de texto denso. Cada capítulo combina neurociencia visual, diagramas de doble vía, tablas prácticas y protocolos accionables en 6 minutos.</p>
+      </div>
+
+      <div class="spread-tabs reveal" id="spreadTabs" role="tablist">
+        <button class="sp-tab active" data-spread="0" type="button">Pág. 18 · Detector de humo</button>
+        <button class="sp-tab" data-spread="1" type="button">Pág. 112 · Regla ±20 s</button>
+        <button class="sp-tab" data-spread="2" type="button">Pág. 198 · Anti-Gaslighting</button>
+        <button class="sp-tab" data-spread="3" type="button">Pág. 274 · Sueño y Glinfático</button>
+      </div>
+
+      <div class="open-book-stage reveal">
+        <div class="open-book" id="openBookSpread"></div>
+      </div>
+
+      <div class="spread-cta-row reveal">
+        <button class="btn btn-primary btn-lg btn-shimmer magnetic" data-open-checkout="complete" type="button">
+          Desbloquear los 30 capítulos completos — €24,90 →
+        </button>
+        <a href="#lector" class="btn btn-outline-dark btn-lg">Abrir lector interactivo (Caps. 1–2 gratis)</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 Parts Overview + Interactive Bento Showcase -->
   <section class="section" id="contenido">
     <div class="container">
-      <div class="section-head">
-        <span class="section-tag">Estructura de la obra</span>
-        <h2>Ocho pasos para reprogramar tu mente</h2>
-        <p>El orden no es casual: no puedes construir disciplina con un sistema nervioso en alerta, ni aprender rápido con un cerebro agotado.</p>
+      <div class="section-head reveal">
+        <span class="section-tag">Arquitectura científica de la obra</span>
+        <h2>Ocho pasos secuenciales para reprogramar tu mente</h2>
+        <p>El orden no es casual: no puedes construir disciplina con un sistema nervioso en alerta, ni aprender rápido con un cerebro agotado. Haz clic en cualquier parte para abrirla en el lector.</p>
       </div>
       <div class="parts-grid" id="partsGrid"></div>
+    </div>
+  </section>
+
+  <!-- CRO Hook #4: 30-Day Before & After Transformation Timeline -->
+  <section class="section transform-section" id="transformacion">
+    <div class="container">
+      <div class="section-head center reveal">
+        <span class="section-tag">Tu evolución en 30 días</span>
+        <h2>Qué cambia cuando aplicas 15 minutos al día</h2>
+        <p>Sin épica diaria ni rutinas imposibles de 4 horas. Cambios progresivos apoyados en entorno, biología y micro-protocolos.</p>
+      </div>
+
+      <div class="timeline-tabs reveal" id="timelineTabs" role="tablist">
+        <button class="tl-tab active" data-stage="0" type="button">Día 1 • Diagnóstico</button>
+        <button class="tl-tab" data-stage="1" type="button">Semana 1 • Energía y calma</button>
+        <button class="tl-tab" data-stage="2" type="button">Semana 2 • Foco y hábitos</button>
+        <button class="tl-tab" data-stage="3" type="button">Día 30 • Control real</button>
+      </div>
+
+      <div class="timeline-card reveal" id="timelineCard"></div>
     </div>
   </section>
 
   <!-- Full Interactive Reader -->
   <section class="section reader-section" id="lector">
     <div class="container">
-      <div class="section-head row-head">
+      <div class="section-head row-head reveal">
         <div>
-          <span class="section-tag">Lector digital integrado</span>
-          <h2>Lee la guía completa en español</h2>
-          <p>Los capítulos 1 y 2 están abiertos como muestra gratuita. Los 30 capítulos se desbloquean al instante tras la compra.</p>
+          <span class="section-tag">Lector digital integrado • Muestra gratuita</span>
+          <h2>Prueba la lectura ahora mismo</h2>
+          <p>Los <strong>Capítulos 1 y 2 están 100% abiertos</strong> para que compruebes la calidad y el rigor antes de decidir. Los 30 capítulos completos se desbloquean al instante tras la compra.</p>
         </div>
         <div class="reader-controls">
           <button class="chip-btn" id="btnFontDec" type="button" title="Reducir texto">A−</button>
@@ -127,10 +510,10 @@
         </div>
       </div>
 
-      <div class="reader-shell" id="readerShell" data-theme="paper">
+      <div class="reader-shell reveal" id="readerShell" data-theme="paper">
         <aside class="reader-sidebar">
           <div class="sidebar-top">
-            <input type="search" id="chapterSearch" class="input-sm" placeholder="Buscar capítulo..." aria-label="Buscar capítulo" />
+            <input type="search" id="chapterSearch" class="input-sm" placeholder="Buscar entre los 30 capítulos..." aria-label="Buscar capítulo" />
             <div class="progress-wrap">
               <div class="progress-meta">
                 <span>Progreso de lectura</span>
@@ -146,54 +529,86 @@
     </div>
   </section>
 
-  <!-- Interactive 30-Day Workbook -->
+  <!-- Interactive 30-Day Workbook (Value-Protected Interactive Preview) -->
   <section class="section workbook-section" id="cuaderno">
     <div class="container">
-      <div class="section-head">
-        <span class="section-tag">Parte VIII • Cuaderno interactivo</span>
-        <h2>Cuaderno práctico: 30 días de reprogramación</h2>
-        <p id="workbookIntro"></p>
+      <div class="section-head row-head reveal">
+        <div>
+          <span class="section-tag">Parte VIII • Cuaderno interactivo (Edición Completa)</span>
+          <h2>Cuaderno práctico: 30 días de reprogramación</h2>
+          <p id="workbookIntro"></p>
+        </div>
+        <div class="wb-status-pill" id="wbStatusPill">Vista previa interactiva • 9 módulos en Edición Completa</div>
       </div>
 
-      <div class="wb-tabs" role="tablist">
+      <div class="wb-tabs reveal" role="tablist">
         <button class="wb-tab active" data-wb="tracker" type="button">Tracker 30 días</button>
         <button class="wb-tab" data-wb="smoke" type="button">Diario «Detector de humo»</button>
-        <button class="wb-tab" data-wb="boundaries" type="button">Matriz de límites</button>
-        <button class="wb-tab" data-wb="env" type="button">Auditoría entorno (+20/−20 s)</button>
-        <button class="wb-tab" data-wb="habit" type="button">Tarjeta de hábito</button>
-        <button class="wb-tab" data-wb="contract" type="button">Contrato 30 días</button>
-        <button class="wb-tab" data-wb="diag" type="button">Diagnóstico 8 sistemas</button>
         <button class="wb-tab" data-wb="roadmap" type="button">Ruta 4 semanas</button>
-        <button class="wb-tab" data-wb="cheat" type="button">Chuleta 30 capítulos</button>
+        <button class="wb-tab" data-wb="diag" type="button">Diagnóstico 8 sistemas</button>
+        <button class="wb-tab" data-wb="boundaries" type="button" data-pro-tab="1">Matriz de límites <span class="tab-lock">🔒</span></button>
+        <button class="wb-tab" data-wb="env" type="button" data-pro-tab="1">Auditoría +20/−20 s <span class="tab-lock">🔒</span></button>
+        <button class="wb-tab" data-wb="habit" type="button" data-pro-tab="1">Tarjeta de hábito <span class="tab-lock">🔒</span></button>
+        <button class="wb-tab" data-wb="contract" type="button" data-pro-tab="1">Contrato 30 días <span class="tab-lock">🔒</span></button>
+        <button class="wb-tab" data-wb="cheat" type="button" data-pro-tab="1">Chuleta 30 capítulos <span class="tab-lock">🔒</span></button>
       </div>
 
-      <div class="wb-panel" id="wbPanel"></div>
+      <div class="wb-panel reveal" id="wbPanel"></div>
     </div>
   </section>
 
-  <!-- 20 Verbal Formulas -->
+  <!-- 20 Verbal Formulas + CRO Trap #12: Live Anti-Manipulation Chat Simulator -->
   <section class="section dark-band" id="formulas">
     <div class="container">
-      <div class="section-head row-head">
+      <div class="section-head row-head reveal">
         <div>
-          <span class="section-tag tag-gold">Aplicación inmediata</span>
-          <h2>Biblioteca de 20 fórmulas verbales</h2>
-          <p>En pleno estrés la corteza prefrontal se frena. Copia y usa estas frases listas para negociación, límites y manipulación.</p>
+          <span class="section-tag tag-gold">Aplicación inmediata • Defensa verbal</span>
+          <h2>Biblioteca de 20 fórmulas verbales anti-manipulación</h2>
+          <p>En pleno estrés la corteza prefrontal se frena. Prueba el simulador en vivo, copia 4 fórmulas gratis y desbloquea las 20 completas para negociación, límites, gaslighting y presión laboral.</p>
         </div>
-        <input type="search" id="scriptSearch" class="input-dark" placeholder="Filtrar situación..." aria-label="Filtrar fórmulas" />
+        <input type="search" id="scriptSearch" class="input-dark" placeholder="Filtrar situación (ej. gaslighting, descuento)..." aria-label="Filtrar fórmulas" />
       </div>
+
+      <!-- Interactive Live Anti-Manipulation Chat Simulator -->
+      <div class="chat-sim-card spotlight-card reveal" id="chatSimCard">
+        <div class="chat-sim-left">
+          <span class="section-tag tag-gold">Simulador en vivo • 5 segundos</span>
+          <h3>Ponte a prueba ante una manipulación real</h3>
+          <p>Elige una situación incómoda habitual y compara cómo responde una persona bajo estrés frente a la fórmula exacta de SenaryoX.</p>
+          <div class="sim-scenario-tabs" id="simTabs">
+            <button class="sim-tab active" data-sim="0" type="button">🌙 Urgencia a las 22:15</button>
+            <button class="sim-tab" data-sim="1" type="button">🎭 «Solo era una broma»</button>
+            <button class="sim-tab" data-sim="2" type="button">💸 Presión por descuento −30%</button>
+          </div>
+          <div class="sim-mode-btns">
+            <button class="btn btn-ghost btn-sm" id="btnSimHabitual" type="button">Ver reacción habitual (estrés)</button>
+            <button class="btn btn-gold btn-sm magnetic" id="btnSimSenaryo" type="button">⚡ Activar Fórmula SenaryoX</button>
+          </div>
+        </div>
+        <div class="chat-sim-phone" id="chatSimPhone"></div>
+      </div>
+
       <div class="scripts-grid" id="scriptsGrid"></div>
+      <div class="scripts-unlock-bar reveal" id="scriptsUnlockBar">
+        <div>
+          <strong>16 fórmulas verbales listas para desbloquear</strong>
+          <span>Incluye respuestas exactas para descuentos comerciales, chantaje emocional, silencio punitivo, triangulación y desacuerdos con superiores.</span>
+        </div>
+        <button class="btn btn-primary btn-lg btn-shimmer magnetic" data-open-checkout="complete" type="button">
+          Desbloquear las 20 fórmulas + libro (€24,90) →
+        </button>
+      </div>
     </div>
   </section>
 
-  <!-- Glossary & 148 Scientific References -->
+  <!-- Glossary & 148 Scientific References (100% open for bulletproof credibility) -->
   <section class="section" id="fuentes">
     <div class="container">
-      <div class="section-head row-head">
+      <div class="section-head row-head reveal">
         <div>
-          <span class="section-tag">Rigor verificable</span>
-          <h2>Glosario y 148 referencias científicas</h2>
-          <p>Cada principio del libro descansa en literatura revisada por pares. Explora los 24 conceptos clave y el índice completo.</p>
+          <span class="section-tag">Rigor 100% verificable</span>
+          <h2>Glosario y 148 referencias científicas abiertas</h2>
+          <p>No te pedimos fe ciega: cada principio del libro descansa en literatura revisada por pares. Explora y verifica libremente los 148 estudios originales y los 24 conceptos clave.</p>
         </div>
         <div class="tab-switch">
           <button class="chip-btn active" id="tabRefs" type="button">148 Estudios</button>
@@ -201,25 +616,264 @@
         </div>
       </div>
       <div class="search-row">
-        <input type="search" id="refSearch" class="input-lg" placeholder="Buscar autor, año o tema (ej. Kahneman, Walker, 2023, sueño, dopamine)..." />
+        <input type="search" id="refSearch" class="input-lg" placeholder="Buscar autor, año o tema (ej. Kahneman, Walker, Damasio, 2023, sueño)..." />
         <span class="search-count" id="refCount">148 resultados</span>
       </div>
       <div class="refs-container" id="refsContainer"></div>
     </div>
   </section>
 
-  <!-- Pricing (Spain optimized) -->
+  <!-- CRO Trap #11: Interactive Loss-Aversion Calculator (Kahneman's Principle!) -->
+  <section class="section dark-band calc-section" id="calculadora">
+    <div class="aurora aurora-calc" aria-hidden="true"></div>
+    <div class="container">
+      <div class="calc-card spotlight-card reveal">
+        <div class="calc-left">
+          <span class="section-tag tag-gold">Cálculo real • Aversión a la pérdida</span>
+          <h2>¿Cuánto te cuesta en 1 año seguir en piloto automático?</h2>
+          <p class="calc-sub">
+            Mueve los controles según tu semana actual y comprueba cuántas horas y cuánto valor real se escapan por procrastinación, sueño roto y falta de límites.
+          </p>
+
+          <div class="calc-sliders">
+            <label class="slider-field">
+              <div class="slider-meta">
+                <span>Horas perdidas/semana (móvil, parálisis, distracción)</span>
+                <strong id="valHours">6 h/sem</strong>
+              </div>
+              <input type="range" id="rngHours" min="2" max="20" step="1" value="6" />
+            </label>
+
+            <label class="slider-field">
+              <div class="slider-meta">
+                <span>Noches/mes con sueño corto o ansiedad mental</span>
+                <strong id="valNights">8 noches/mes</strong>
+              </div>
+              <input type="range" id="rngNights" min="1" max="25" step="1" value="8" />
+            </label>
+
+            <label class="slider-field">
+              <div class="slider-meta">
+                <span>Valor aproximado de 1 hora de tu tiempo</span>
+                <strong id="valRate">€15 / h</strong>
+              </div>
+              <input type="range" id="rngRate" min="8" max="60" step="1" value="15" />
+            </label>
+          </div>
+        </div>
+
+        <div class="calc-right">
+          <div class="calc-output-box">
+            <span class="calc-out-kicker">Tu coste anual invisible actual</span>
+            <div class="calc-big-stats">
+              <div>
+                <strong id="outHoursYear">312 h</strong>
+                <span>horas perdidas al año (<em id="outWorkDays">39 jornadas</em>)</span>
+              </div>
+              <div>
+                <strong class="text-crimson" id="outEuroYear">€4.680</strong>
+                <span>en energía y tiempo desaprovechado</span>
+              </div>
+            </div>
+
+            <div class="calc-compare-bars">
+              <div>
+                <div class="ccb-meta"><span>Seguir igual 12 meses</span><strong id="barCostLabel">€4.680</strong></div>
+                <div class="ccb-track"><div class="ccb-fill danger" style="width:100%"></div></div>
+              </div>
+              <div>
+                <div class="ccb-meta"><span>SenaryoX Edición Completa (pago único)</span><strong class="text-gold">€24,90 (<span id="outPctRatio">0,5%</span>)</strong></div>
+                <div class="ccb-track"><div class="ccb-fill gold" id="barBookRatio" style="width:4%"></div></div>
+              </div>
+            </div>
+
+            <p class="calc-sleep-note">
+              Además de <strong id="outNightsYear">96 noches al año</strong> despertando con deuda de sueño y fatiga cognitiva.
+            </p>
+
+            <button class="btn btn-primary btn-lg btn-block btn-shimmer magnetic" data-open-checkout="complete" id="btnCalcCta" type="button">
+              Recuperar mis 312 h/año por €24,90 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CRO Trap #15 + Pricing + Trap #14: Bonus Stack, Decoy Comparison Matrix & Reverse-Psychology Filter -->
   <section class="section pricing-section" id="precios">
     <div class="container">
-      <div class="section-head center">
-        <span class="section-tag">Acceso inmediato • Precios para España</span>
+      <div class="section-head center reveal">
+        <span class="section-tag">Acceso inmediato • Pago único • Precios España</span>
         <h2>Elige tu edición de SenaryoX</h2>
-        <p>Pago único sin suscripciones ocultas vía Gumroad (Visa/Mastercard, Apple Pay, Google Pay o PayPal). Todos los precios incluyen el 21% de IVA para España/UE.</p>
+        <p>Sin suscripciones mensuales ni cargos ocultos. Pago seguro vía Gumroad con IVA del 21% incluido y acceso en menos de 30 segundos.</p>
+        <div class="pricing-timer-pill" id="pricingTimerPill">
+          ⏳ Oferta de lanzamiento (−49% + 3 bonos gratis) activa durante <strong id="pricingCountdown">23:59:59</strong>
+        </div>
       </div>
+
+      <!-- 3 Exclusive Bonuses Stack (Reciprocity & Deal Dopamine) -->
+      <div class="bonus-stack reveal">
+        <div class="bonus-stack-head">
+          <span class="bs-tag">INCLUIDO GRATIS HOY EN EDICIÓN COMPLETA Y PACK PRO</span>
+          <strong>3 herramientas interactivas extra valoradas en €57 — €0 hoy</strong>
+        </div>
+        <div class="bonus-grid">
+          <div class="bonus-card spotlight-card">
+            <div class="bonus-top"><span class="bonus-num">BONO #1</span><span class="bonus-val"><del>€19</del> <em>GRATIS</em></span></div>
+            <h4>Cuaderno Interactivo 30 Días (9 módulos)</h4>
+            <p>Tracker diario, diario detector de humo, matriz de límites, auditoría ±20 s y contrato firmable con guardado local automático.</p>
+          </div>
+          <div class="bonus-card spotlight-card">
+            <div class="bonus-top"><span class="bonus-num">BONO #2</span><span class="bonus-val"><del>€19</del> <em>GRATIS</em></span></div>
+            <h4>Bóveda de 20 Fórmulas Verbales</h4>
+            <p>Respuestas exactas listas para copiar en 1 clic contra gaslighting, falsa urgencia, silencio punitivo y presión comercial.</p>
+          </div>
+          <div class="bonus-card spotlight-card">
+            <div class="bonus-top"><span class="bonus-num">BONO #3</span><span class="bonus-val"><del>€19</del> <em>GRATIS</em></span></div>
+            <h4>Chuleta Ejecutiva de 30 Capítulos</h4>
+            <p>Todos los mecanismos y protocolos diarios del libro condensados en una sola pantalla de consulta en 5 segundos.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cost-of-Inaction / Value Anchor Box -->
+      <div class="value-anchor reveal">
+        <div class="va-item">
+          <span class="va-label">5 libros de neurociencia + psicología</span>
+          <del>~€95</del>
+        </div>
+        <div class="va-item">
+          <span class="va-label">1 sesión privada de coaching / consulta</span>
+          <del>~€75</del>
+        </div>
+        <div class="va-item">
+          <span class="va-label">3 bonos interactivos (Cuaderno + 20 fórmulas)</span>
+          <del>€57</del>
+        </div>
+        <div class="va-total">
+          <span class="va-label">Todo integrado hoy en SenaryoX</span>
+          <strong>€24,90 <small>(€0,83/día en 30 días)</small></strong>
+        </div>
+      </div>
+
       <div class="pricing-grid" id="pricingGrid"></div>
-      <div class="spain-guarantee">
-        <strong>Optimizado para España y la UE:</strong>
-        <span>Facturación clara con IVA incluido • Entrega digital instantánea • Soporte en español: hola@senaryox.es</span>
+
+      <!-- Decoy Comparison Matrix (Makes €24,90 an absolute no-brainer) -->
+      <div class="compare-matrix-wrap reveal">
+        <h3 class="cm-title">Comparativa rápida: qué desbloqueas en cada edición</h3>
+        <div class="table-wrap cm-table-wrap">
+          <table class="cm-table">
+            <thead>
+              <tr>
+                <th>Incluido en tu acceso</th>
+                <th>Digital <span>€14,90</span></th>
+                <th class="cm-pop">Completa ★ <span>€24,90</span></th>
+                <th>Pack Pro <span>€49,00</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Los 30 capítulos completos (8 Partes)</td><td>✓</td><td class="cm-pop">✓</td><td>✓</td></tr>
+              <tr><td>Glosario (24 conceptos) + 148 estudios verificados</td><td>✓</td><td class="cm-pop">✓</td><td>✓</td></tr>
+              <tr><td>Lector móvil/PC (Modo papel, sepia y oscuro)</td><td>✓</td><td class="cm-pop">✓</td><td>✓</td></tr>
+              <tr><td><strong>Bono #1:</strong> Cuaderno interactivo 30 días (9 módulos)</td><td class="cm-no">—</td><td class="cm-pop">✓</td><td>✓</td></tr>
+              <tr><td><strong>Bono #2:</strong> Las 20 fórmulas verbales anti-manipulación</td><td class="cm-no">—</td><td class="cm-pop">✓</td><td>✓</td></tr>
+              <tr><td><strong>Bono #3:</strong> Chuleta ejecutiva de 30 capítulos</td><td class="cm-no">—</td><td class="cm-pop">✓</td><td>✓</td></tr>
+              <tr><td>Diagnóstico 8 sistemas (Día 1 vs. Día 30)</td><td class="cm-no">—</td><td class="cm-pop">✓</td><td>✓</td></tr>
+              <tr><td>Licencia de impresión alta resolución (PDF / Print)</td><td class="cm-no">—</td><td class="cm-pop cm-no">—</td><td>✓</td></tr>
+              <tr><td>Actualizaciones 2026–2028 + 3 guías bonus + soporte VIP</td><td class="cm-no">—</td><td class="cm-pop cm-no">—</td><td>✓</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Reverse-Psychology Exclusivity + Contrast Box ("Para quién SÍ / NO es" & SenaryoX vs Autoayuda) -->
+      <div class="contrast-grid reveal">
+        <div class="contrast-card contrast-yes spotlight-card">
+          <span class="cc-tag">✓ Este libro SÍ es para ti si…</span>
+          <h3>Quieres resultados medibles sin humo</h3>
+          <ul>
+            <li>Estás cansado de libros motivacionales que te animan 2 días y luego no cambian nada.</li>
+            <li>Valoras el rigor científico (148 estudios reales) traducido a pasos claros de 5–15 minutos.</li>
+            <li>Quieres dormir mejor, enfocarte 90 minutos seguidos y saber exactamente qué decir cuando te presionan.</li>
+            <li>Prefieres rediseñar tu entorno y tu biología en lugar de castigarte por «falta de voluntad».</li>
+          </ul>
+        </div>
+        <div class="contrast-card contrast-no spotlight-card">
+          <span class="cc-tag">✕ NO compres SenaryoX si…</span>
+          <h3>Honestidad radical antes de pagar</h3>
+          <ul>
+            <li>Buscas «secretos mágicos de manifestación» o fórmulas milagrosas sin aplicar ni 5 minutos al día.</li>
+            <li>Prefieres coleccionar citas bonitas para subrayar en vez de usar protocolos prácticos y medibles.</li>
+            <li>Necesitas atención clínica médica o psicoterapia especializada (esta guía es divulgación científica práctica).</li>
+          </ul>
+          <div class="vs-pill-box">
+            <strong>SenaryoX vs. autoayuda típica:</strong> 148 papers verificables • 0 relleno • Cuaderno interactivo real de 30 días.
+          </div>
+        </div>
+      </div>
+
+      <div class="spain-guarantee reveal">
+        <div class="guarantee-grid">
+          <div class="g-item spotlight-card">
+            <span class="g-icon" aria-hidden="true">⚡</span>
+            <div>
+              <strong>Entrega digital instantánea</strong>
+              <span>Desbloqueo inmediato en tu navegador + recibo por correo.</span>
+            </div>
+          </div>
+          <div class="g-item spotlight-card">
+            <span class="g-icon" aria-hidden="true">🧾</span>
+            <div>
+              <strong>IVA 21% España/UE incluido</strong>
+              <span>Factura oficial automática gestionada por Gumroad.</span>
+            </div>
+          </div>
+          <div class="g-item spotlight-card">
+            <span class="g-icon" aria-hidden="true">🔒</span>
+            <div>
+              <strong>Pago único, cero suscripciones</strong>
+              <span>Pagas una vez y conservas tu acceso sin renovaciones sorpresa.</span>
+            </div>
+          </div>
+          <div class="g-item spotlight-card">
+            <span class="g-icon" aria-hidden="true">🇪🇸</span>
+            <div>
+              <strong>Soporte directo en español</strong>
+              <span>¿Alguna duda con tu acceso? Escríbenos a hola@senaryox.es.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CRO Hook #8: Smooth Animated FAQ Accordion -->
+  <section class="section faq-section" id="faq">
+    <div class="container">
+      <div class="section-head center reveal">
+        <span class="section-tag">Preguntas frecuentes</span>
+        <h2>Resuelve cualquier duda antes de decidir</h2>
+        <p>Respuestas claras y honestas — igual que el contenido del libro.</p>
+      </div>
+      <div class="faq-list reveal" id="faqList"></div>
+    </div>
+  </section>
+
+  <!-- Final Emotional Closer Band -->
+  <section class="final-cta-band">
+    <div class="aurora aurora-final" aria-hidden="true"></div>
+    <div class="container final-cta-inner reveal">
+      <span class="section-tag tag-gold">Esta noche a las 23:40</span>
+      <h2>O firmas otro contrato de medianoche, o cambias el sistema hoy</h2>
+      <p>
+        Por menos de lo que cuesta un café al día durante un mes (€0,83/día), accedes a los 30 capítulos, el cuaderno interactivo de 30 días, las 20 fórmulas anti-manipulación y las 148 fuentes verificadas.
+      </p>
+      <div class="final-cta-actions">
+        <button class="btn btn-primary btn-lg btn-shimmer magnetic" data-open-checkout="complete" type="button">
+          Desbloquear Edición Completa — €24,90 →
+        </button>
+        <a href="#lector" class="btn btn-outline-light btn-lg">Seguir leyendo muestra gratis</a>
       </div>
     </div>
   </section>
@@ -236,10 +890,11 @@
       </div>
       <div class="footer-links">
         <h4>Navegación</h4>
+        <a href="#prueba-mente">Experimento 10 s</a>
+        <a href="#diagnostico">Escáner mental 45 s</a>
         <a href="#contenido">Índice completo</a>
         <a href="#lector">Lector digital</a>
         <a href="#cuaderno">Cuaderno 30 días</a>
-        <a href="#fuentes">148 Fuentes</a>
         <a href="#precios">Precios y pago</a>
       </div>
       <div class="footer-links">
@@ -252,41 +907,114 @@
     </div>
     <div class="container footer-bottom">
       <span>© 2026 SenaryoX. Todos los derechos reservados.</span>
-      <span>Alojado en GitHub Pages • España</span>
+      <span>Edición España • Pago seguro vía Gumroad</span>
     </div>
   </footer>
 
-  <!-- Checkout Modal -->
+  <!-- Smart Sticky Bottom Conversion Bar -->
+  <div class="sticky-bar" id="stickyBar" aria-hidden="true">
+    <div class="container sticky-bar-inner">
+      <div class="sticky-book">
+        <img src="assets/senaryox-cover.svg" alt="" width="34" height="46" />
+        <div>
+          <strong>SenaryoX — Edición Completa + Cuaderno 30 Días</strong>
+          <span>30 capítulos • 20 fórmulas • 148 estudios • Pago único</span>
+        </div>
+      </div>
+      <div class="sticky-actions">
+        <div class="sticky-price">
+          <del>€49,00</del>
+          <strong>€24,90</strong>
+        </div>
+        <button class="btn btn-primary btn-sm btn-shimmer" id="stickyBuyBtn" type="button">
+          Desbloquear ahora →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal (with Smart Upgrade Order Bump!) -->
   <div class="modal-backdrop" id="checkoutModal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
       <button class="modal-close" id="closeCheckout" type="button" aria-label="Cerrar">×</button>
       <div class="modal-head">
-        <span class="section-tag">Pago seguro • España</span>
+        <span class="section-tag">Pago seguro • España / UE</span>
         <h3 id="checkoutTitle">Completar pedido</h3>
         <p id="checkoutPlanSummary"></p>
       </div>
+
+      <!-- Smart Order Bump (shown when user picks Digital €14,90) -->
+      <label class="upgrade-bump" id="upgradeBump" hidden>
+        <input type="checkbox" id="chkUpgradeBump" />
+        <div class="bump-body">
+          <span class="bump-tag">✨ MEJORA RECOMENDADA • +€10,00</span>
+          <strong>Añadir Cuaderno Interactivo 30 Días + 20 Fórmulas Verbales + Chuleta 30 Capítulos</strong>
+          <small>Cambia a Edición Completa (€24,90 en lugar de €49,00). La opción elegida por la mayoría de lectores.</small>
+        </div>
+      </label>
 
       <div class="pay-methods" id="payMethods"></div>
 
       <div class="checkout-form">
         <label class="field">
-          <span>Correo electrónico para recibir tu recibo y acceso</span>
+          <span>Correo electrónico para recibir tu recibo y acceso permanente</span>
           <input type="email" id="checkoutEmail" placeholder="tu@correo.es" autocomplete="email" />
         </label>
         <div class="checkout-breakdown">
           <div><span>Base imponible</span><strong id="coSubtotal">€0,00</strong></div>
           <div><span>IVA (21% España)</span><strong id="coVat">€0,00</strong></div>
-          <div class="total-row"><span>Total a pagar</span><strong id="coTotal">€0,00</strong></div>
+          <div class="total-row"><span>Total a pagar (pago único)</span><strong id="coTotal">€0,00</strong></div>
         </div>
         <div class="demo-notice" id="demoNotice">
           <strong>Modo vista previa de pago:</strong> Al pegar tus enlaces reales de <strong>Gumroad</strong> en <code>config.js</code> y cambiar <code>demoMode: false</code>, este botón redirigirá a la pasarela real de pago con IVA 21% automático. Ahora puedes probar el desbloqueo inmediato.
         </div>
-        <button class="btn btn-primary btn-lg btn-block" id="btnConfirmPay" type="button">
+        <label class="consent-box" id="consentBox">
+          <input type="checkbox" id="chkNoRefund" />
+          <span>
+            <strong>Acceso digital inmediato (venta definitiva):</strong> Solicito la entrega inmediata del contenido digital y acepto expresamente que pierdo el derecho de desistimiento y devolución una vez completado el pago (art. 103.m TRLGDCU).
+          </span>
+        </label>
+        <button class="btn btn-primary btn-lg btn-block btn-shimmer" id="btnConfirmPay" type="button">
           Pagar con Tarjeta ahora
         </button>
+        <div class="checkout-trust-row">
+          <span>🔒 Encriptado 256-bit</span>
+          <span>⚡ Acceso instantáneo</span>
+          <span>🧾 Factura IVA incluida</span>
+        </div>
         <p class="checkout-legal">
-          Al comprar contenido digital con descarga/acceso inmediato, aceptas el inicio inmediato de la ejecución del contrato (art. 103.m TRLGDCU). Tus datos se tratan conforme al RGPD.
+          Antes de comprar puedes revisar gratis los Capítulos 1 y 2 completos, el Escáner Mental y 4 fórmulas verbales. Todas las ventas digitales son definitivas y no reembolsables. Tus datos se tratan conforme al RGPD.
         </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Respectful Once-Per-Session Exit-Intent Modal -->
+  <div class="modal-backdrop" id="exitModal" hidden>
+    <div class="modal-card modal-dark" role="dialog" aria-modal="true" aria-labelledby="exitTitle">
+      <button class="modal-close" id="closeExit" type="button" aria-label="Cerrar">×</button>
+      <span class="section-tag tag-gold">Antes de cerrar esta pestaña…</span>
+      <h3 id="exitTitle">¿Seguro que quieres dejarlo para «mañana»?</h3>
+      <p class="exit-lead">
+        Ese impulso de «ya lo miro otro día» es exactamente el <strong>contrato de medianoche</strong> que analizamos en la Introducción. No hace falta comprar a ciegas:
+      </p>
+      <div class="exit-bullets">
+        <div><span>01</span> Haz el <strong>Escáner Mental gratis (45 s)</strong> y descubre tu mapa neuronal de 4 ejes.</div>
+        <div><span>02</span> Lee los <strong>Capítulos 1 y 2 enteros gratis</strong> directamente en la página.</div>
+        <div><span>03</span> O aprovecha el <strong>precio de lanzamiento (€24,90 en vez de €49)</strong> con acceso de por vida.</div>
+      </div>
+      <div class="exit-coupon-pill" id="exitCouponBox" hidden>
+        <span>🎁 Código exclusivo antes de irte:</span>
+        <strong id="exitCouponCode">MEDIANOCHE15</strong>
+        <button class="copy-btn" id="btnCopyExitCoupon" type="button">Copiar</button>
+      </div>
+      <div class="exit-actions">
+        <button class="btn btn-primary btn-lg btn-block btn-shimmer" id="exitBuyBtn" type="button">
+          Desbloquear Edición Completa — €24,90 →
+        </button>
+        <button class="btn btn-outline-light btn-lg btn-block" id="exitQuizBtn" type="button">
+          Probar el Escáner Mental gratis (45 s)
+        </button>
       </div>
     </div>
   </div>
@@ -297,6 +1025,7 @@
       <button class="modal-close" id="closeLegal" type="button" aria-label="Cerrar">×</button>
       <h3 id="legalTitle">Aviso legal, privacidad y RGPD</h3>
       <p><strong>Titular:</strong> SenaryoX (contacto: hola@senaryox.es).</p>
+      <p><strong>Ventas digitales definitivas (sin devoluciones):</strong> Al tratarse de contenido digital con desbloqueo y acceso inmediato, conforme al art. 103.m del Real Decreto Legislativo 1/2007 (TRLGDCU) y la Directiva 2011/83/UE, el comprador renuncia expresamente al derecho de desistimiento al iniciar la descarga/acceso y todas las ventas son definitivas y no reembolsables. Por ello ofrecemos muestra gratuita de los Capítulos 1 y 2 antes de comprar.</p>
       <p><strong>Carácter educativo:</strong> Este contenido es divulgativo y no constituye asesoramiento médico ni psicológico profesional.</p>
       <p><strong>Privacidad y cookies:</strong> SenaryoX utiliza únicamente almacenamiento local del navegador para guardar tu progreso del cuaderno de 30 días, estado de desbloqueo y métricas agregadas de uso. Puedes borrarlo en cualquier momento desde la configuración de tu navegador.</p>
       <p><strong>Derechos:</strong> Puedes ejercer tus derechos de acceso, rectificación y supresión conforme al RGPD escribiendo a hola@senaryox.es.</p>
