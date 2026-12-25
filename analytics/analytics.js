@@ -6,33 +6,138 @@
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   let dataMode = "live"; // 'live' | 'sample'
-  let remoteEventsCache = null;
-  let remoteSyncState = "idle"; // 'idle' | 'syncing' | 'ok' | 'error'
+  let livePollingOn = true;
+  let soundAlertsOn = false;
+  let pollTimer = null;
+  let selectedSid = null;
+  let utmDraft = { medium: "shorts", anchor: "#prueba-mente", campaign: "es_contrato_medianoche", base: `${CFG.siteUrl}/` };
 
-  async function syncRemoteEvents() {
+  let remoteEventsCache = [];
+  let remoteStorage = "unknown"; // 'd1' | 'kv' | 'memory_only' | 'offline' | 'unknown'
+  let lastSyncTs = "";
+  let lastServerTime = "";
+  let knownSessionIds = new Set();
+  let knownHotIds = new Set();
+  let initialRemoteLoaded = false;
+
+  // ---------- Pleasant Chime (Web Audio, zero external files) ----------
+  function playChime(type = "visit") {
+    if (!soundAlertsOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const notes = type === "hot" ? [587.33, 880, 1174.66] : [523.25, 659.25];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        const t0 = ctx.currentTime + idx * 0.1;
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.08, t0 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.3);
+      });
+      setTimeout(() => ctx.close().catch(() => {}), 800);
+    } catch {}
+  }
+
+  // ---------- Remote Real-Time Sync (Full + 4s Incremental) ----------
+  async function syncRemoteEvents(incremental = false) {
     if (!CFG.analytics.remoteReadEndpoint) {
-      remoteSyncState = "idle";
+      remoteStorage = "offline";
       return;
     }
-    remoteSyncState = "syncing";
     try {
-      const res = await fetch(`${CFG.analytics.remoteReadEndpoint}?days=14`, {
+      const sep = CFG.analytics.remoteReadEndpoint.includes("?") ? "&" : "?";
+      const query = incremental && lastSyncTs
+        ? `${sep}since=${encodeURIComponent(lastSyncTs)}`
+        : `${sep}days=14`;
+      const res = await fetch(`${CFG.analytics.remoteReadEndpoint}${query}`, {
         headers: { "X-SenaryoX-Key-Hash": AUTH.keyHashSha256 }
       });
       if (!res.ok) {
-        remoteSyncState = "error";
+        remoteStorage = "offline";
         if (dataMode === "live") renderDashboard();
         return;
       }
       const data = await res.json();
+      remoteStorage = data.storage || "d1";
+      lastServerTime = data.serverTime || new Date().toISOString();
+
       if (Array.isArray(data.events)) {
-        remoteEventsCache = data.events;
-        remoteSyncState = "ok";
-        if (dataMode === "live") renderDashboard();
+        let changed = false;
+        let hasNewVisitor = false;
+        let hasHotAction = false;
+
+        if (!incremental) {
+          remoteEventsCache = data.events;
+          changed = true;
+          if (!initialRemoteLoaded) {
+            initialRemoteLoaded = true;
+            data.events.forEach((e) => {
+              if (e.sid) knownSessionIds.add(e.sid);
+              if (e.id && (e.event === "checkout_redirect" || e.event === "purchase_completed")) knownHotIds.add(e.id);
+            });
+          }
+        } else if (data.events.length) {
+          const seen = new Set(remoteEventsCache.map((e) => e.id).filter(Boolean));
+          for (const e of data.events) {
+            if (e.id && seen.has(e.id)) continue;
+            remoteEventsCache.push(e);
+            changed = true;
+            if (e.sid && !knownSessionIds.has(e.sid)) {
+              knownSessionIds.add(e.sid);
+              hasNewVisitor = true;
+            }
+            if ((e.event === "checkout_redirect" || e.event === "purchase_completed") && e.id && !knownHotIds.has(e.id)) {
+              knownHotIds.add(e.id);
+              hasHotAction = true;
+            }
+          }
+          if (remoteEventsCache.length > 4500) {
+            remoteEventsCache.splice(0, remoteEventsCache.length - 4500);
+          }
+        }
+
+        if (remoteEventsCache.length) {
+          lastSyncTs = remoteEventsCache[remoteEventsCache.length - 1].ts || lastSyncTs;
+        }
+        if (hasHotAction) playChime("hot");
+        else if (hasNewVisitor) playChime("visit");
+
+        if (dataMode === "live" && (changed || !incremental)) {
+          const activeTag = document.activeElement && document.activeElement.id;
+          const isEditingUtm = activeTag === "utmCampaign" || activeTag === "utmBase";
+          if (!incremental || !isEditingUtm) renderDashboard();
+        } else if (dataMode === "live") {
+          const tsEl = $("#lastSyncClock");
+          if (tsEl) tsEl.textContent = fmtClock(new Date().toISOString());
+        }
       }
     } catch {
-      remoteSyncState = "error";
-      if (dataMode === "live") renderDashboard();
+      remoteStorage = "offline";
+      if (!incremental && dataMode === "live") renderDashboard();
+    }
+  }
+
+  function startLivePolling() {
+    stopLivePolling();
+    const interval = Math.max(2500, Number(CFG.analytics.livePollMs) || 4000);
+    pollTimer = setInterval(() => {
+      if (!livePollingOn || document.hidden || dataMode !== "live") return;
+      syncRemoteEvents(initialRemoteLoaded && !!lastSyncTs);
+    }, interval);
+  }
+
+  function stopLivePolling() {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
     }
   }
 
@@ -75,7 +180,6 @@
     const match = hash.match(/autokey=([^&]+)/);
     if (!match) return false;
     const candidate = decodeURIComponent(match[1]);
-    // Immediately strip secret from URL bar
     history.replaceState(null, "", window.location.pathname + window.location.search);
     const digest = await sha256Hex(candidate);
     if (digest === AUTH.keyHashSha256) {
@@ -85,12 +189,20 @@
     return false;
   }
 
-  // ---------- Sample Spain + YouTube Dataset (clearly labeled when toggled) ----------
+  // ---------- Sample Spain + YouTube Live Dataset (for Demo toggle) ----------
   function buildSampleEvents() {
     const now = Date.now();
     const days = 14;
     const methods = ["card", "card", "card", "wallet", "wallet", "paypal"];
     const leaks = ["ansiedad", "voluntad", "foco", "limites"];
+    const cities = [
+      { country: "ES", city: "Madrid" },
+      { country: "ES", city: "Barcelona" },
+      { country: "ES", city: "Valencia" },
+      { country: "ES", city: "Sevilla" },
+      { country: "ES", city: "Bilbao" },
+      { country: "ES", city: "Málaga" }
+    ];
     const campaigns = [
       { source: "youtube", medium: "shorts", campaign: "es_contrato_medianoche" },
       { source: "youtube", medium: "shorts", campaign: "es_detector_humo" },
@@ -99,45 +211,71 @@
       { source: "direct", medium: "organic", campaign: "none" }
     ];
     const events = [];
+
     for (let d = days - 1; d >= 0; d--) {
       const baseTs = now - d * 86400000;
-      const visits = 28 + Math.round(Math.sin(d * 0.7) * 10) + (days - d) * 2;
+      const visits = 24 + Math.round(Math.sin(d * 0.7) * 8) + (days - d) * 2;
       for (let i = 0; i < visits; i++) {
         const c = campaigns[(i + d) % campaigns.length];
+        const loc = cities[(i + d) % cities.length];
         const sid = `demo_${d}_${i}`;
         const dev = i % 3 === 0 ? "desktop" : "mobile";
-        const ts = new Date(baseTs + i * 720000).toISOString();
-        events.push({ ts, event: "page_view", sid, utm_source: c.source, utm_medium: c.medium, utm_campaign: c.campaign, device: dev });
+        const os = dev === "desktop" ? (i % 2 === 0 ? "Windows" : "Mac") : (i % 2 === 0 ? "iPhone" : "Android");
+        const browser = os === "iPhone" ? "Safari" : "Chrome";
+        const t0 = baseTs + i * 720000;
+        const base = { sid, utm_source: c.source, utm_medium: c.medium, utm_campaign: c.campaign, device: dev, os, browser, country: loc.country, city: loc.city };
+        events.push({ ...base, ts: new Date(t0).toISOString(), event: "page_view", referrer: c.source === "youtube" ? "youtube.com" : "direct" });
+        events.push({ ...base, ts: new Date(t0 + 9000).toISOString(), event: "section_view", section: "prueba-mente", section_label: "10 sn İllüzyon Testi", scroll_pct: 18 });
         if (i % 2 === 0) {
-          events.push({ ts, event: "illusion_try", sid, test: "bat_ball", answer: "0.10", reaction_s: 4.2, utm_source: c.source, utm_medium: c.medium, utm_campaign: c.campaign, device: dev });
-          events.push({ ts, event: "chapter_open", sid, chapter_id: 1 + ((i + d) % 8), utm_source: c.source, utm_medium: c.medium, utm_campaign: c.campaign, device: dev });
+          events.push({ ...base, ts: new Date(t0 + 18000).toISOString(), event: "illusion_try", test: "bat_ball", answer: "0.10", reaction_s: 4.2 });
+          events.push({ ...base, ts: new Date(t0 + 35000).toISOString(), event: "section_view", section: "interior", section_label: "Açık Kitap Önizleme", scroll_pct: 42 });
+          events.push({ ...base, ts: new Date(t0 + 48000).toISOString(), event: "scroll_depth", depth: 50, section: "lector" });
+          events.push({ ...base, ts: new Date(t0 + 55000).toISOString(), event: "chapter_open", chapter_id: 1 + ((i + d) % 8) });
         }
         if (i % 3 === 0) {
           const lk = leaks[(i + d) % leaks.length];
-          events.push({ ts, event: "quiz_complete", sid, primary_leak: lk, utm_source: c.source, utm_medium: c.medium, utm_campaign: c.campaign, device: dev });
+          events.push({ ...base, ts: new Date(t0 + 28000).toISOString(), event: "section_view", section: "diagnostico", section_label: "45 sn Beyin Testi", scroll_pct: 32 });
+          events.push({ ...base, ts: new Date(t0 + 62000).toISOString(), event: "quiz_complete", primary_leak: lk });
         }
         if (i % 4 === 0) {
-          events.push({ ts, event: "audio_preview_play", sid, mode: "neural_mp3_es", utm_source: c.source, utm_medium: c.medium, utm_campaign: c.campaign, device: dev });
-        }
-        if (i % 6 === 0) {
-          events.push({ ts, event: "chat_sim_try", sid, scenario: 1 + (i % 3), mode: "senaryo", utm_source: c.source, utm_medium: c.medium, utm_campaign: c.campaign, device: dev });
+          events.push({ ...base, ts: new Date(t0 + 25000).toISOString(), event: "audio_preview_play", mode: "neural_mp3_es" });
         }
         if (i % 5 === 0) {
-          events.push({ ts, event: "checkout_open", sid, plan_id: "complete", amount: 24.9, utm_source: c.source, utm_medium: c.medium, utm_campaign: c.campaign, device: dev });
+          events.push({ ...base, ts: new Date(t0 + 82000).toISOString(), event: "section_view", section: "precios", section_label: "Fiyatlar ve Paketler", scroll_pct: 84 });
+          events.push({ ...base, ts: new Date(t0 + 90000).toISOString(), event: "checkout_open", plan_id: "complete", amount: 24.9 });
         }
         if (i % 9 === 0) {
           const m = methods[(i + d) % methods.length];
           const amt = i % 27 === 0 ? 49 : i % 4 === 0 ? 14.9 : 24.9;
-          events.push({ ts, event: "checkout_redirect", sid, method: m, plan_id: amt === 49 ? "pro" : amt === 14.9 ? "digital" : "complete", amount: amt, utm_source: c.source, utm_medium: c.medium, utm_campaign: c.campaign, device: dev });
+          events.push({ ...base, ts: new Date(t0 + 104000).toISOString(), event: "checkout_redirect", method: m, plan_id: amt === 49 ? "pro" : amt === 14.9 ? "digital" : "complete", amount: amt });
         }
         if (i % 14 === 0) {
           const m = methods[(i + d) % methods.length];
           const amt = i % 28 === 0 ? 49 : i % 3 === 0 ? 14.9 : 24.9;
-          events.push({ ts, event: "purchase_completed", sid, method: m, plan_id: amt === 49 ? "pro" : amt === 14.9 ? "digital" : "complete", amount: amt, utm_source: c.source, utm_medium: c.medium, utm_campaign: c.campaign, device: dev });
+          events.push({ ...base, ts: new Date(t0 + 145000).toISOString(), event: "purchase_completed", method: m, plan_id: amt === 49 ? "pro" : amt === 14.9 ? "digital" : "complete", amount: amt });
         }
       }
     }
-    return events;
+
+    // Add 2 simulated LIVE RIGHT NOW visitors so user can see Live Radar in action in demo mode
+    const liveA = { sid: "demo_live_madrid", utm_source: "youtube", utm_medium: "shorts", utm_campaign: "es_contrato_medianoche", device: "mobile", os: "iPhone", browser: "Safari", country: "ES", city: "Madrid" };
+    events.push(
+      { ...liveA, ts: new Date(now - 68000).toISOString(), event: "page_view", referrer: "youtube.com", hash: "#prueba-mente" },
+      { ...liveA, ts: new Date(now - 59000).toISOString(), event: "section_view", section: "prueba-mente", section_label: "10 sn İllüzyon Testi", scroll_pct: 16 },
+      { ...liveA, ts: new Date(now - 50000).toISOString(), event: "illusion_try", test: "bat_ball", answer: "0.10", reaction_s: 3.8 },
+      { ...liveA, ts: new Date(now - 34000).toISOString(), event: "audio_preview_play", mode: "neural_mp3_es" },
+      { ...liveA, ts: new Date(now - 18000).toISOString(), event: "section_view", section: "precios", section_label: "Fiyatlar ve Paketler", scroll_pct: 82 },
+      { ...liveA, ts: new Date(now - 7000).toISOString(), event: "checkout_open", plan_id: "complete", amount: 24.9 }
+    );
+
+    const liveB = { sid: "demo_live_bcn", utm_source: "youtube", utm_medium: "shorts", utm_campaign: "es_detector_humo", device: "mobile", os: "Android", browser: "Chrome", country: "ES", city: "Barcelona" };
+    events.push(
+      { ...liveB, ts: new Date(now - 42000).toISOString(), event: "page_view", referrer: "youtube.com", hash: "#diagnostico" },
+      { ...liveB, ts: new Date(now - 30000).toISOString(), event: "section_view", section: "diagnostico", section_label: "45 sn Beyin Testi", scroll_pct: 31 },
+      { ...liveB, ts: new Date(now - 12000).toISOString(), event: "quiz_complete", primary_leak: "ansiedad" }
+    );
+
+    return events.sort((a, b) => String(a.ts || "").localeCompare(String(b.ts || "")));
   }
 
   function loadLiveEvents() {
@@ -160,34 +298,59 @@
   }
 
   const EVENT_LABELS = {
-    page_view: "Sayfa ziyareti",
-    chapter_open: "Bölüm açma",
-    chapter_completed: "Bölüm tamamlama",
-    checkout_open: "Ödeme ekranı",
-    payment_method_select: "Ödeme yöntemi seçimi",
-    checkout_redirect: "Gumroad yönlendirme",
-    checkout_upgrade_bump: "Paket yükseltme (Order Bump)",
-    purchase_completed: "Satın alma",
-    workbook_open: "Çalışma defteri",
+    page_view: "Sayfaya girdi",
+    section_view: "Bölüme baktı",
+    scroll_depth: "Sayfa kaydırma",
+    active_ping: "Sitede aktif",
+    page_exit: "Sayfadan ayrıldı",
+    chapter_open: "Bölüm açtı",
+    chapter_completed: "Bölüm tamamladı",
+    checkout_open: "Ödeme ekranını açtı",
+    payment_method_select: "Ödeme yöntemi seçti",
+    checkout_redirect: "Gumroad'a geçti",
+    checkout_upgrade_bump: "Paket yükseltti (Order Bump)",
+    purchase_completed: "Satın aldı",
+    workbook_open: "Çalışma defteri sekmesi",
     workbook_interaction: "Defter etkileşimi",
-    workbook_vault_hit: "Kilitli defter ilgisi",
-    script_copy: "Formül kopyalama",
-    script_vault_hit: "Kilitli formül ilgisi",
+    workbook_vault_hit: "Kilitli deftere tıkladı",
+    script_copy: "Formül kopyaladı",
+    script_vault_hit: "Kilitli formüle tıkladı",
     illusion_try: "10 sn illüzyon testi",
-    quiz_start: "45 sn beyin testi başlangıç",
-    quiz_complete: "45 sn beyin testi sonuç",
+    quiz_start: "45 sn beyin testine başladı",
+    quiz_complete: "45 sn beyin testini bitirdi",
     paywall_cta_click: "Kilitli bölüm satış tıklama",
     sticky_cta_click: "Alt bar satış tıklama",
-    exit_modal_open: "Çıkış penceresi gösterimi",
+    exit_modal_open: "Çıkış penceresi gördü",
     spread_view: "Açık kitap önizleme",
     chat_sim_try: "Manipülasyon simülatörü",
     loss_calc_interact: "Kayıp maliyet hesaplayıcı",
-    audio_preview_play: "Sesli önizleme dinleme",
-    quiz_share_png: "Story PNG kart indirme",
-    quiz_share_whatsapp: "WhatsApp paylaşım",
-    faq_open: "SSS açma",
-    cta_click: "Buton tıklama"
+    audio_preview_play: "60 sn sesi başlattı",
+    audio_preview_complete: "60 sn sesi sonuna kadar dinledi",
+    quiz_share_png: "Story PNG kart indirdi",
+    quiz_share_whatsapp: "WhatsApp paylaşım tıkladı",
+    faq_open: "SSS sorusu açtı",
+    cta_click: "Buton / link tıkladı"
   };
+
+  const SECTION_LABELS = {
+    hero: "Üst Giriş (Hero)",
+    "prueba-mente": "10 sn İllüzyon Testi",
+    espejo: "23:40 Ağrı Aynası",
+    "audio-extracto": "60 sn Sesli Önizleme",
+    diagnostico: "45 sn Beyin Testi",
+    interior: "Açık Kitap Önizleme",
+    contenido: "30 Bölüm İçindekiler",
+    transformacion: "30 Günlük Dönüşüm",
+    lector: "Kitap Okuyucu",
+    cuaderno: "30 Günlük Çalışma Defteri",
+    formulas: "20 Anti-Manipülasyon Formülü",
+    fuentes: "148 Bilimsel Kaynak",
+    calculadora: "Kayıp Maliyet & Bonuslar",
+    precios: "Fiyatlar ve Paketler",
+    faq: "Sıkça Sorulan Sorular",
+    "final-cta": "Kapanış Satış Bölümü"
+  };
+
   const SOURCE_LABELS = {
     direct: "Doğrudan",
     organic: "Organik",
@@ -196,6 +359,10 @@
     in_stream: "In-Stream",
     video_desc: "Açıklama",
     pinned_comment: "Sabit Yorum",
+    instagram: "Instagram",
+    tiktok: "TikTok",
+    whatsapp: "WhatsApp",
+    google: "Google",
     none: "—"
   };
   const DEVICE_LABELS = { desktop: "Masaüstü", mobile: "Mobil" };
@@ -211,9 +378,44 @@
   const trEvent = (e) => EVENT_LABELS[e] || e;
   const trSrc = (s) => SOURCE_LABELS[s] || s;
   const trDev = (d) => DEVICE_LABELS[d] || d || "—";
+  const trSec = (id, fallback) => SECTION_LABELS[id] || fallback || id || "Üst Giriş (Hero)";
+
+  function countryFlag(code) {
+    const c = String(code || "").toUpperCase();
+    if (!/^[A-Z]{2}$/.test(c)) return "🌐";
+    return String.fromCodePoint(...[...c].map((ch) => 127397 + ch.charCodeAt(0)));
+  }
 
   function fmtEur(n) {
     return `€${Number(n || 0).toFixed(2).replace(".", ",")}`;
+  }
+
+  function fmtClock(iso) {
+    if (!iso) return "—";
+    try {
+      const d = new Date(iso);
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    } catch {
+      return String(iso).slice(11, 19);
+    }
+  }
+
+  function fmtRelative(iso) {
+    if (!iso) return "—";
+    const diff = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+    if (diff < 8) return "şimdi";
+    if (diff < 60) return `${diff} sn önce`;
+    if (diff < 3600) return `${Math.floor(diff / 60)} dk önce`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)} sa önce`;
+    return `${Math.floor(diff / 86400)} gün önce`;
+  }
+
+  function fmtDuration(sec) {
+    const s = Math.max(0, Math.round(sec || 0));
+    if (s < 60) return `${s} sn`;
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m} dk ${r} sn`;
   }
 
   function csvCell(v) {
@@ -232,6 +434,25 @@
   }
 
   function formatEventDetail(e) {
+    if (e.event === "page_view") {
+      const bits = [];
+      if (e.referrer && e.referrer !== "direct") bits.push(`Ref: ${e.referrer}`);
+      if (e.hash) bits.push(e.hash);
+      if (e.screen) bits.push(e.screen);
+      return bits.join(" · ") || "Ana sayfa";
+    }
+    if (e.event === "section_view") {
+      return `${trSec(e.section, e.section_label)}${e.scroll_pct ? ` (%${e.scroll_pct})` : ""}`;
+    }
+    if (e.event === "scroll_depth") {
+      return `Sayfanın %${e.depth || 0}'ine indi (${trSec(e.section, e.section_label)})`;
+    }
+    if (e.event === "active_ping") {
+      return `${trSec(e.active_section, e.section_label)} · %${e.scroll_pct || 0} · ${fmtDuration(e.engaged_s)}`;
+    }
+    if (e.event === "page_exit") {
+      return `Toplam ${fmtDuration(e.engaged_s)} · maks %${e.max_scroll_pct || 0} · son: ${trSec(e.last_section, e.section_label)}`;
+    }
     if (e.amount) {
       const mLabel = PLAN_LABELS[e.method] || PLAN_LABELS[e.plan_id] || e.method || e.plan_id || "";
       return `${fmtEur(e.amount)}${mLabel ? ` (${mLabel})` : ""}`;
@@ -239,14 +460,17 @@
     if (e.event === "payment_method_select") {
       return `${PLAN_LABELS[e.method] || e.method || "—"} · ${PLAN_LABELS[e.plan_id] || e.plan_id || ""}`;
     }
-    if (e.chapter_id) return `Böl. ${e.chapter_id}`;
+    if (e.chapter_id) return `Bölüm ${e.chapter_id}${e.chapter_title ? ` — ${e.chapter_title}` : ""}`;
     if (e.primary_leak) return `Profil: ${e.primary_leak}`;
     if (e.test) return `${e.test}: ${e.answer || ""}${e.reaction_s ? ` (${e.reaction_s} sn)` : ""}`;
     if (e.event === "loss_calc_interact") return `${e.hours_year || 0} sa/yıl · ${fmtEur(e.euro_year || 0)}`;
     if (e.event === "chat_sim_try") return `Senaryo #${e.scenario || 1} (${e.mode || ""})`;
     if (e.event === "spread_view") return `Sayfa #${e.page_idx || 1}`;
     if (e.event === "faq_open") return `Soru #${e.question_idx || 1}`;
-    if (e.event === "audio_preview_play") return "İspanyolca sesli özet (60 sn)";
+    if (e.event === "audio_preview_play") return "60 sn İspanyolca ses";
+    if (e.event === "audio_preview_complete") return "Tamamını dinledi!";
+    if (e.event === "workbook_open") return e.label || e.tab || "Defter";
+    if (e.event === "cta_click") return e.label ? `${e.label} (${e.source || ""})` : (e.source || "Buton");
     if (e.script_id) return `Formül #${e.script_id}`;
     if (e.from && e.to) return `${PLAN_LABELS[e.from] || e.from} → ${PLAN_LABELS[e.to] || e.to}`;
     return e.source || e.module || e.page || "—";
@@ -256,14 +480,101 @@
     return new Set(list.map((e) => e.sid).filter(Boolean)).size;
   }
 
+  function buildVisitorSessions(events) {
+    const map = new Map();
+    const nowMs = Date.now();
+
+    for (const e of events) {
+      const sid = e.sid || "s_unknown";
+      if (!map.has(sid)) {
+        map.set(sid, {
+          sid,
+          firstTs: e.ts,
+          lastTs: e.ts,
+          country: e.country || "",
+          city: e.city || "",
+          os: e.os || "",
+          browser: e.browser || "",
+          device: e.device || "desktop",
+          src: e.utm_source || "direct",
+          med: e.utm_medium || "organic",
+          camp: e.utm_campaign || "none",
+          currentSection: "Üst Giriş (Hero)",
+          maxScroll: 0,
+          engagedS: 0,
+          exited: false,
+          bought: false,
+          redirected: false,
+          openedCheckout: false,
+          didQuiz: false,
+          readChapter: false,
+          events: []
+        });
+      }
+      const s = map.get(sid);
+      s.events.push(e);
+      if (e.ts && (!s.firstTs || e.ts < s.firstTs)) s.firstTs = e.ts;
+      if (e.ts && (!s.lastTs || e.ts >= s.lastTs)) s.lastTs = e.ts;
+      if (e.country && !s.country) s.country = e.country;
+      if (e.city && !s.city) s.city = e.city;
+      if (e.os && !s.os) s.os = e.os;
+      if (e.browser && !s.browser) s.browser = e.browser;
+      if (e.device) s.device = e.device;
+      if (e.utm_source && e.utm_source !== "direct") s.src = e.utm_source;
+      if (e.utm_medium && e.utm_medium !== "organic") s.med = e.utm_medium;
+      if (e.utm_campaign && e.utm_campaign !== "none") s.camp = e.utm_campaign;
+
+      if (e.section || e.active_section || e.last_section) {
+        s.currentSection = trSec(e.active_section || e.section || e.last_section, e.section_label);
+      }
+      const sc = Number(e.max_scroll_pct || e.scroll_pct || e.depth || 0);
+      if (sc > s.maxScroll) s.maxScroll = sc;
+      if (e.engaged_s && Number(e.engaged_s) > s.engagedS) s.engagedS = Number(e.engaged_s);
+
+      if (e.event === "page_exit") s.exited = true;
+      else s.exited = false; // If a newer event arrived after page_exit, they came back!
+
+      if (e.event === "purchase_completed") s.bought = true;
+      if (e.event === "checkout_redirect") s.redirected = true;
+      if (e.event === "checkout_open") s.openedCheckout = true;
+      if (e.event === "quiz_complete" || e.event === "illusion_try") s.didQuiz = true;
+      if (e.event === "chapter_open" || e.event === "spread_view") s.readChapter = true;
+    }
+
+    const sessions = Array.from(map.values()).map((s) => {
+      const lastMs = new Date(s.lastTs || 0).getTime();
+      const firstMs = new Date(s.firstTs || 0).getTime();
+      const ageSec = Math.max(0, Math.round((nowMs - lastMs) / 1000));
+      const spanSec = Math.max(0, Math.round((lastMs - firstMs) / 1000));
+      s.durationS = Math.max(s.engagedS, spanSec);
+      s.isOnline = !s.exited && ageSec <= 95;
+      s.ageSec = ageSec;
+      return s;
+    });
+
+    sessions.sort((a, b) => {
+      if (a.isOnline !== b.isOnline) return a.isOnline ? -1 : 1;
+      return String(b.lastTs || "").localeCompare(String(a.lastTs || ""));
+    });
+    return sessions;
+  }
+
   function renderDashboard() {
     $("#gateScreen").hidden = true;
     const root = $("#dashboardRoot");
     root.hidden = false;
 
     const sess = getSession();
-    const hasRemote = !!(CFG.analytics.remoteEndpoint && CFG.analytics.remoteReadEndpoint);
     const events = getActiveEvents();
+    const sessions = buildVisitorSessions(events);
+    const liveVisitors = sessions.filter((s) => s.isOnline);
+    const recentSessions = sessions.slice(0, 30);
+
+    if (!selectedSid || !sessions.some((s) => s.sid === selectedSid)) {
+      selectedSid = recentSessions.length ? recentSessions[0].sid : null;
+    }
+    const activeVisitor = sessions.find((s) => s.sid === selectedSid) || null;
+
     const views = events.filter((e) => e.event === "page_view");
     const uniqueSids = countUniqueSessions(views) || countUniqueSessions(events);
     const chOpens = events.filter((e) => e.event === "chapter_open");
@@ -296,7 +607,21 @@
     const dayKeys = Object.keys(dayMap);
     const maxDay = Math.max(1, ...Object.values(dayMap));
 
-    // Payment method share (confirmed purchases; fallback to Gumroad redirects if 0 confirmed sales yet)
+    // Section Attention Heatmap (unique sessions per section)
+    const secSessionsMap = {};
+    events
+      .filter((e) => e.event === "section_view" && e.section)
+      .forEach((e) => {
+        if (!secSessionsMap[e.section]) secSessionsMap[e.section] = new Set();
+        secSessionsMap[e.section].add(e.sid);
+      });
+    const secRows = Object.entries(secSessionsMap)
+      .map(([secId, set]) => ({ id: secId, label: trSec(secId), count: set.size }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 8);
+    const maxSec = Math.max(1, baseSessions, ...secRows.map((r) => r.count));
+
+    // Payment method share
     const paySource = purchases.length ? purchases : redirects;
     const paySourceIsIntent = !purchases.length && redirects.length > 0;
     const payCount = { card: 0, wallet: 0, paypal: 0, bizum: 0 };
@@ -314,15 +639,7 @@
     events.forEach((e) => {
       const k = `${e.utm_source || "direct"} | ${e.utm_medium || "organic"} | ${e.utm_campaign || "none"}`;
       if (!campMap[k]) {
-        campMap[k] = {
-          src: e.utm_source || "direct",
-          med: e.utm_medium || "organic",
-          camp: e.utm_campaign || "none",
-          views: 0,
-          redir: 0,
-          buys: 0,
-          rev: 0
-        };
+        campMap[k] = { src: e.utm_source || "direct", med: e.utm_medium || "organic", camp: e.utm_campaign || "none", views: 0, redir: 0, buys: 0, rev: 0 };
       }
       if (e.event === "page_view") campMap[k].views++;
       if (e.event === "checkout_redirect") campMap[k].redir++;
@@ -338,7 +655,7 @@
     const croMetrics = [
       { label: "10 sn İllüzyon Testi", val: cnt("illusion_try"), sub: "Kanca etkileşimi" },
       { label: "45 sn Beyin Testi", val: cnt("quiz_complete"), sub: `${cnt("quiz_start")} başlangıç` },
-      { label: "60 sn Sesli Önizleme", val: cnt("audio_preview_play"), sub: "İspanyolca ses" },
+      { label: "60 sn Sesli Önizleme", val: cnt("audio_preview_play"), sub: `${cnt("audio_preview_complete")} tam dinleme` },
       { label: "Manipülasyon Simülatörü", val: cnt("chat_sim_try"), sub: "Canlı diyalog" },
       { label: "Açık Kitap & Kayıp Hesap", val: cnt("spread_view") + cnt("loss_calc_interact"), sub: `${cnt("spread_view")} sayfa · ${cnt("loss_calc_interact")} hesap` },
       { label: "Viral Paylaşım (Story/WA)", val: cnt("quiz_share_png") + cnt("quiz_share_whatsapp"), sub: `${cnt("quiz_share_png")} PNG · ${cnt("quiz_share_whatsapp")} WA` },
@@ -355,15 +672,30 @@
     const topCh = Object.entries(chMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
     const maxCh = Math.max(1, ...topCh.map((x) => x[1]));
 
-    const recent = [...events].reverse().slice(0, 25);
+    const recent = [...events].filter((e) => e.event !== "active_ping").reverse().slice(0, 35);
     const liveCount = loadLiveEvents().length;
-
     const funnelPct = (n) => (baseSessions ? Math.min(100, Math.round((n / baseSessions) * 100)) : 0);
 
-    const modeBannerClass = dataMode === "live" && !hasRemote ? "mode-banner is-local-warn" : "mode-banner";
-    const liveBannerHtml = hasRemote
-      ? `<strong>CANLI SUNUCU BAĞLI (CLOUDFLARE WORKER):</strong> Tüm İspanya ziyaretçilerinden toplanan gerçek veriler gösteriliyor (${liveCount} olay${remoteSyncState === "error" ? " — son eşitleme hatası, yerel önbellek gösteriliyor" : ""}).`
-      : `<strong>YALNIZCA BU TARAYICI (YEREL MOD — SUNUCU BAĞLI DEĞİL):</strong> Şu an sadece bu cihazda açılan test olayları (${liveCount} olay) görünüyor. <code>config.js</code> içindeki <code>remoteEndpoint</code> boş olduğu için İspanya'daki diğer telefon/PC ziyaretçileri henüz buraya düşmüyor; tüm trafiği toplamak için <code>analytics/cloudflare-worker.js</code> dosyasını ücretsiz Cloudflare Workers'a kurun.`;
+    // Storage badge & banner
+    const isPersistent = remoteStorage === "d1" || remoteStorage === "kv";
+    const storageChipText =
+      remoteStorage === "d1"
+        ? "● D1 Canlı DB aktif"
+        : remoteStorage === "kv"
+          ? "● KV Canlı DB aktif"
+          : remoteStorage === "memory_only"
+            ? "⚠ D1 bağlantısı bekleniyor"
+            : remoteStorage === "offline"
+              ? "⚠ Sunucu erişilemiyor (yerel)"
+              : "● Canlı sunucuya bağlanıyor...";
+
+    const modeBannerClass = dataMode === "live" && !isPersistent ? "mode-banner is-local-warn" : "mode-banner";
+    const liveBannerHtml =
+      remoteStorage === "d1" || remoteStorage === "kv"
+        ? `<strong>CANLI REAL-TIME TAKİP AKTİF (${remoteStorage.toUpperCase()}):</strong> İspanya ve dünyadan siteye giren her ziyaretçinin baktığı bölümler, tıklamalar ve Gumroad geçişleri anında (${Math.round((CFG.analytics.livePollMs || 4000) / 1000)} sn) buraya düşüyor. Son kontrol: <span id="lastSyncClock">${fmtClock(lastServerTime || new Date().toISOString())}</span>.`
+        : remoteStorage === "memory_only"
+          ? `<strong>CANLI API AÇIK — KALICI VERİTABANI (D1) BAĞLANTISI GEREKLİ:</strong> <code>/api/event</code> ve <code>/api/stats</code> canlı çalışıyor, ancak İspanya'dan giren tüm ziyaretçilerin kalıcı ve anında görünmesi için Cloudflare Pages → <em>Settings → Bindings → Add → D1 Database</em> kısmında <code>SENARYOX_DB</code> bağlayın (1 dakikalık ücretsiz işlem).`
+          : `<strong>YEREL VERİ MODU:</strong> Şu an bu tarayıcıdaki olaylar gösteriliyor (${liveCount} olay). Canlı sunucu (<code>/api/stats</code>) hazır olduğunda otomatik eşitlenecektir.`;
 
     root.innerHTML = `
       <header class="topbar">
@@ -373,12 +705,13 @@
             <span>SENARYO<b>X</b> <small>ANALİTİK</small></span>
           </div>
           <div class="top-actions">
-            <span class="status-chip ${hasRemote ? "" : "warn"}">${hasRemote ? "● Canlı sunucu aktif" : "⚠ Yalnızca yerel tarayıcı"}</span>
-            <span class="status-chip">${sess && sess.trustedPc ? "✓ Güvenilir PC aktif" : "Geçici oturum (8 sa)"}</span>
+            <span class="status-chip live-now"><i class="pulse-dot ${liveVisitors.length ? "" : "idle"}"></i> Şu an sitede: ${liveVisitors.length}</span>
+            <span class="status-chip ${isPersistent ? "" : "warn"}">${storageChipText}</span>
+            <span class="status-chip">${sess && sess.trustedPc ? "✓ Güvenilir PC" : "Geçici oturum"}</span>
             <button class="btn-sec ${dataMode === "live" ? "active" : ""}" id="btnModeLive" type="button">Gerçek veriler (${liveCount})</button>
             <button class="btn-sec ${dataMode === "sample" ? "active" : ""}" id="btnModeSample" type="button">İspanya Simülasyonu</button>
             <button class="btn-sec" id="btnRefresh" type="button">↻ Yenile</button>
-            <button class="btn-sec" id="btnExportCsv" type="button">CSV Dışa Aktar</button>
+            <button class="btn-sec" id="btnExportCsv" type="button">CSV</button>
             <button class="btn-sec" id="btnOpenSite" type="button">Siteye git ↗</button>
             <button class="btn-danger" id="btnLock" type="button">Kilitle</button>
           </div>
@@ -390,20 +723,110 @@
           <div>
             ${dataMode === "live"
               ? liveBannerHtml
-              : "<strong>SİMÜLASYON MODU (DEMO):</strong> Grafikleri, Gumroad yöntemlerini ve YouTube Shorts hunisini test etmek için İspanya pazarına ait örnek veri seti gösteriliyor."}
+              : "<strong>SİMÜLASYON MODU (DEMO):</strong> Canlı Radar, ziyaretçi yolculuğu ve İspanya / YouTube Shorts hunisini test etmek için örnek canlı veri seti gösteriliyor."}
           </div>
           <div class="banner-actions">
-            <button class="btn-sec" id="btnClearLive" type="button">Yerel verileri sıfırla</button>
+            <button class="btn-sec" id="btnClearLive" type="button">Verileri sıfırla</button>
           </div>
         </div>
 
         <section class="kpi-grid">
-          <div class="kpi"><span>Toplam ziyaret</span><strong>${views.length}</strong><small>Son 14 gün</small></div>
-          <div class="kpi"><span>Tekil oturum</span><strong>${uniqueSids}</strong><small>Web + mobil</small></div>
+          <div class="kpi"><span>Şu an sitede</span><strong style="color:var(--green);">${liveVisitors.length}</strong><small>Son 95 sn aktif</small></div>
+          <div class="kpi"><span>Toplam ziyaret</span><strong>${views.length}</strong><small>${uniqueSids} tekil oturum</small></div>
           <div class="kpi"><span>Gumroad'a geçiş</span><strong>${redirects.length}</strong><small>${redirSessions} tekil alıcı adayı</small></div>
           <div class="kpi"><span>Dönüşüm oranı</span><strong>${convRate}%</strong><small>Oturum → satın alma</small></div>
           <div class="kpi"><span>Gelir (KDV dahil)</span><strong>${fmtEur(revenue)}</strong><small>${purchases.length} onaylı sipariş</small></div>
           <div class="kpi"><span>Ortalama sepet</span><strong>${fmtEur(aov)}</strong><small>${chOpens.length} bölüm okuma</small></div>
+        </section>
+
+        <!-- LIVE RADAR: Real-Time Active Visitors & Step-by-Step Journey -->
+        <section class="card radar-card">
+          <div class="radar-head">
+            <div>
+              <h2>Canlı Ziyaretçi Radarı & Anlık Yolculuk</h2>
+              <p class="card-sub" style="margin-bottom:0;">Siteye giren herkesin hangi ülkeden/şehirden geldiğini, şu an hangi bölüme baktığını ve saniye saniye neye tıkladığını anında görün.</p>
+            </div>
+            <div class="radar-controls">
+              <button class="btn-sec ${livePollingOn ? "active" : ""}" id="btnToggleLive" type="button">${livePollingOn ? "● CANLI OTOMATİK (4 sn)" : "○ Canlı Duraklatıldı"}</button>
+              <button class="btn-sec ${soundAlertsOn ? "active" : ""}" id="btnToggleSound" type="button">${soundAlertsOn ? "🔔 Sesli Uyarı Açık" : "🔕 Sesli Uyarı"}</button>
+            </div>
+          </div>
+
+          <div class="radar-grid">
+            <div class="visitor-list">
+              ${recentSessions.length ? recentSessions.map((v) => {
+                const flag = countryFlag(v.country);
+                const locText = v.city ? `${v.city}${v.country ? `, ${v.country}` : ""}` : (v.country || "Konum bilinmiyor");
+                const devText = v.os ? `${v.os}${v.browser ? ` · ${v.browser}` : ""}` : trDev(v.device);
+                const intent = v.bought
+                  ? `<span class="intent-tag won">✓ Satın aldı!</span>`
+                  : v.redirected
+                    ? `<span class="intent-tag hot">🔥 Gumroad'a tıkladı</span>`
+                    : v.openedCheckout
+                      ? `<span class="intent-tag hot">💳 Ödeme açtı</span>`
+                      : v.didQuiz
+                        ? `<span class="intent-tag">🧠 Test çözdü</span>`
+                        : v.readChapter
+                          ? `<span class="intent-tag">📖 Kitap okuyor</span>`
+                          : `<span class="intent-tag">👀 İnceliyor</span>`;
+                return `
+                  <button type="button" class="visitor-row ${v.isOnline ? "is-online" : ""} ${v.sid === selectedSid ? "selected" : ""}" data-sid="${esc(v.sid)}">
+                    <div class="vr-top">
+                      <span class="vr-loc">
+                        <i class="pulse-dot ${v.isOnline ? "" : "idle"}"></i>
+                        <span>${flag} ${esc(locText)}</span>
+                      </span>
+                      <span class="vr-age">${v.isOnline ? "CANLI · " : ""}${fmtRelative(v.lastTs)}</span>
+                    </div>
+                    <div class="vr-mid">
+                      <span>👀 <strong>${esc(v.currentSection)}</strong></span>
+                      <span>%${v.maxScroll} · ${fmtDuration(v.durationS)}</span>
+                    </div>
+                    <div class="vr-bot">
+                      <span>${esc(devText)} · ${esc(trSrc(v.src))}${v.camp && v.camp !== "none" ? ` (${esc(v.camp)})` : ""}</span>
+                      ${intent}
+                    </div>
+                  </button>
+                `;
+              }).join("") : `<p style="color:var(--muted);font-size:0.86rem;padding:12px;">Henüz ziyaretçi kaydı yok. Ana siteye bir telefon veya bilgisayardan girildiğinde saniyeler içinde burada belirecektir.</p>`}
+            </div>
+
+            <div class="journey-panel">
+              ${activeVisitor ? `
+                <div class="journey-header">
+                  <h3>${countryFlag(activeVisitor.country)} ${esc(activeVisitor.city ? `${activeVisitor.city}, ${activeVisitor.country}` : (activeVisitor.country || "Ziyaretçi"))} — Canlı Yolculuk (${activeVisitor.events.length} adım)</h3>
+                  <div class="journey-meta">
+                    <span>Cihaz: <strong>${esc(activeVisitor.os ? `${activeVisitor.os} (${activeVisitor.browser})` : trDev(activeVisitor.device))}</strong></span>
+                    <span>Kaynak: <strong>${esc(trSrc(activeVisitor.src))} / ${esc(trSrc(activeVisitor.med))}</strong></span>
+                    <span>Süre: <strong>${fmtDuration(activeVisitor.durationS)}</strong></span>
+                    <span>Kaydırma: <strong>%${activeVisitor.maxScroll}</strong></span>
+                  </div>
+                </div>
+                <div class="journey-timeline">
+                  ${[...activeVisitor.events].reverse().map((ev) => {
+                    const dotCls =
+                      ev.event === "purchase_completed"
+                        ? "buy"
+                        : (ev.event === "checkout_open" || ev.event === "checkout_redirect" || ev.event === "checkout_upgrade_bump")
+                          ? "co"
+                          : (ev.event === "section_view" || ev.event === "scroll_depth" || ev.event === "active_ping")
+                            ? "sec"
+                            : "";
+                    return `
+                      <div class="jt-step">
+                        <div class="jt-time">${fmtClock(ev.ts)}</div>
+                        <div><div class="jt-dot ${dotCls}"></div></div>
+                        <div class="jt-body">
+                          <strong>${esc(trEvent(ev.event))}</strong>
+                          <span>${esc(formatEventDetail(ev))}</span>
+                        </div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              ` : `<p style="color:var(--muted);font-size:0.86rem;margin:auto;text-align:center;">Soldan bir ziyaretçiye tıklayın — siteye girdiği andan itibaren baktığı her bölümü ve yaptığı her tıklamayı saniye saniye burada görün.</p>`}
+            </div>
+          </div>
         </section>
 
         <section class="grid-2">
@@ -442,17 +865,33 @@
           </div>
         </section>
 
-        <section class="card" style="margin-bottom:18px;">
-          <h2>Pazarlama Tuzakları ve Etkileşim (CRO)</h2>
-          <p class="card-sub">Sitedeki interaktif psikolojik kancaların kullanıcı ilgisi.</p>
-          <div class="cro-grid">
-            ${croMetrics.map((m) => `
-              <div class="cro-item">
-                <span>${esc(m.label)}</span>
-                <strong>${m.val}</strong>
-                <small>${esc(m.sub)}</small>
-              </div>
-            `).join("")}
+        <section class="grid-eq">
+          <div class="card">
+            <h2>Pazarlama Tuzakları ve Etkileşim (CRO)</h2>
+            <p class="card-sub">Sitedeki interaktif psikolojik kancaların kullanıcı ilgisi.</p>
+            <div class="cro-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+              ${croMetrics.map((m) => `
+                <div class="cro-item">
+                  <span>${esc(m.label)}</span>
+                  <strong>${m.val}</strong>
+                  <small>${esc(m.sub)}</small>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>En Çok Bakılan Bölümler (Sayfa İlgi Haritası)</h2>
+            <p class="card-sub">Ziyaretçilerin sayfada hangi bölümlere kadar inip baktığını gösterir.</p>
+            ${secRows.length ? secRows.map((r) => {
+              const pct = Math.min(100, Math.round((r.count / maxSec) * 100));
+              return `
+                <div class="funnel-row">
+                  <div class="funnel-meta"><span>${esc(r.label)}</span><strong>${r.count} kişi (${pct}%)</strong></div>
+                  <div class="funnel-track"><div class="funnel-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--blue),var(--gold));"></div></div>
+                </div>
+              `;
+            }).join("") : `<p style="color:var(--muted);font-size:0.84rem;">Ziyaretçiler sayfada aşağı indikçe hangi bölümlere baktıkları burada otomatik listelenecektir.</p>`}
           </div>
         </section>
 
@@ -512,28 +951,28 @@
               <div class="utm-field">
                 <label for="utmMedium">Format (utm_medium)</label>
                 <select id="utmMedium">
-                  <option value="shorts">YouTube Shorts</option>
-                  <option value="in_stream">Video reklamı (In-Stream)</option>
-                  <option value="video_desc">Video açıklaması</option>
-                  <option value="pinned_comment">Sabitlenen yorum</option>
+                  <option value="shorts" ${utmDraft.medium === "shorts" ? "selected" : ""}>YouTube Shorts</option>
+                  <option value="in_stream" ${utmDraft.medium === "in_stream" ? "selected" : ""}>Video reklamı (In-Stream)</option>
+                  <option value="video_desc" ${utmDraft.medium === "video_desc" ? "selected" : ""}>Video açıklaması</option>
+                  <option value="pinned_comment" ${utmDraft.medium === "pinned_comment" ? "selected" : ""}>Sabitlenen yorum</option>
                 </select>
               </div>
               <div class="utm-field">
                 <label for="utmAnchor">Açılış bölümü (hedef)</label>
                 <select id="utmAnchor">
-                  <option value="#prueba-mente">10 sn İllüzyon (Önerilen)</option>
-                  <option value="#diagnostico">45 sn Beyin Testi</option>
-                  <option value="#interior">Açık Kitap Önizleme</option>
-                  <option value="#precios">Fiyatlar (Sıcak trafik)</option>
+                  <option value="#prueba-mente" ${utmDraft.anchor === "#prueba-mente" ? "selected" : ""}>10 sn İllüzyon (Önerilen)</option>
+                  <option value="#diagnostico" ${utmDraft.anchor === "#diagnostico" ? "selected" : ""}>45 sn Beyin Testi</option>
+                  <option value="#interior" ${utmDraft.anchor === "#interior" ? "selected" : ""}>Açık Kitap Önizleme</option>
+                  <option value="#precios" ${utmDraft.anchor === "#precios" ? "selected" : ""}>Fiyatlar (Sıcak trafik)</option>
                 </select>
               </div>
               <div class="utm-field">
                 <label for="utmCampaign">Kampanya adı (utm_campaign)</label>
-                <input id="utmCampaign" value="es_contrato_medianoche" placeholder="kampanya_adi" />
+                <input id="utmCampaign" value="${esc(utmDraft.campaign)}" placeholder="kampanya_adi" />
               </div>
               <div class="utm-field">
                 <label for="utmBase">Site adresi</label>
-                <input id="utmBase" value="${esc(CFG.siteUrl)}/" placeholder="https://senaryox.pages.dev/" />
+                <input id="utmBase" value="${esc(utmDraft.base)}" placeholder="https://senaryox.pages.dev/" />
               </div>
             </div>
             <div class="utm-out">
@@ -551,11 +990,11 @@
         </section>
 
         <section class="card">
-          <h2>Son olay kayıtları</h2>
-          <p class="card-sub">Kaydedilen son 25 etkileşim (en yeni üstte).</p>
+          <h2>Canlı Olay Akışı (Son 35 Hareket)</h2>
+          <p class="card-sub">Tüm ziyaretçilerin en yeni hareketleri yerel saatinize göre sıralanır.</p>
           <div class="table-wrap event-log">
             <table>
-              <thead><tr><th>Tarih (UTC)</th><th>Olay</th><th>Kaynak</th><th>Detay</th><th>Cihaz</th></tr></thead>
+              <thead><tr><th>Saat</th><th>Konum</th><th>Olay</th><th>Kaynak</th><th>Detay</th><th>Cihaz</th></tr></thead>
               <tbody>
                 ${recent.length ? recent.map((e) => {
                   const cls = e.event === "purchase_completed"
@@ -563,14 +1002,16 @@
                     : (e.event === "checkout_open" || e.event === "checkout_redirect" || e.event === "checkout_upgrade_bump")
                       ? "co"
                       : "";
+                  const loc = e.city ? `${countryFlag(e.country)} ${e.city}` : (e.country ? `${countryFlag(e.country)} ${e.country}` : "—");
                   return `<tr>
-                    <td>${esc((e.ts || "").replace("T", " ").slice(0, 19))}</td>
+                    <td>${esc(fmtClock(e.ts))}</td>
+                    <td>${esc(loc)}</td>
                     <td><span class="ev-badge ${cls}">${esc(trEvent(e.event))}</span></td>
                     <td>${esc(trSrc(e.utm_source || "direct"))} / ${esc(trSrc(e.utm_medium || "organic"))}</td>
                     <td>${esc(formatEventDetail(e))}</td>
-                    <td>${esc(trDev(e.device))}</td>
+                    <td>${esc(e.os || trDev(e.device))}</td>
                   </tr>`;
-                }).join("") : `<tr><td colspan="5" style="color:var(--muted);">Henüz gerçek olay yok. Canlı veri üretmek için ana siteyi ziyaret edin.</td></tr>`}
+                }).join("") : `<tr><td colspan="6" style="color:var(--muted);">Henüz gerçek olay yok. Canlı veri üretmek için ana siteyi ziyaret edin.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -578,28 +1019,78 @@
       </main>
     `;
 
-    // Bind actions
-    $("#btnModeLive").addEventListener("click", () => { dataMode = "live"; renderDashboard(); });
-    $("#btnModeSample").addEventListener("click", () => { dataMode = "sample"; renderDashboard(); });
-    $("#btnRefresh").addEventListener("click", () => {
+    // Visitor row click selection
+    root.querySelectorAll(".visitor-row[data-sid]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedSid = btn.dataset.sid;
+        renderDashboard();
+      });
+    });
+
+    // Topbar actions
+    $("#btnModeLive").addEventListener("click", () => {
+      dataMode = "live";
+      selectedSid = null;
       renderDashboard();
-      syncRemoteEvents();
+      syncRemoteEvents(false);
+    });
+    $("#btnModeSample").addEventListener("click", () => {
+      dataMode = "sample";
+      selectedSid = null;
+      renderDashboard();
+    });
+    $("#btnToggleLive").addEventListener("click", () => {
+      livePollingOn = !livePollingOn;
+      if (livePollingOn) {
+        startLivePolling();
+        syncRemoteEvents(initialRemoteLoaded && !!lastSyncTs);
+      } else {
+        stopLivePolling();
+      }
+      renderDashboard();
+    });
+    $("#btnToggleSound").addEventListener("click", () => {
+      soundAlertsOn = !soundAlertsOn;
+      if (soundAlertsOn) playChime("visit");
+      renderDashboard();
+    });
+    $("#btnRefresh").addEventListener("click", () => {
+      syncRemoteEvents(false);
     });
     $("#btnOpenSite").addEventListener("click", () => { window.location.href = "../"; });
     $("#btnLock").addEventListener("click", () => {
+      stopLivePolling();
       localStorage.removeItem(AUTH.sessionStorageKey);
       location.reload();
     });
-    $("#btnClearLive").addEventListener("click", () => {
-      if (confirm("Bu tarayıcıda saklanan yerel olayları silmek istediğinize emin misiniz?")) {
-        localStorage.removeItem(CFG.analytics.storageKey);
-        renderDashboard();
+    $("#btnClearLive").addEventListener("click", async () => {
+      if (!confirm("Yerel test olayları silinsin mi?")) return;
+      localStorage.removeItem(CFG.analytics.storageKey);
+      if (CFG.analytics.remoteReadEndpoint && (remoteStorage === "d1" || remoteStorage === "kv" || remoteStorage === "memory_only")) {
+        if (confirm("Canlı sunucudaki (Cloudflare) kayıtlı test verileri de temizlensin mi?")) {
+          try {
+            await fetch(CFG.analytics.remoteReadEndpoint, {
+              method: "DELETE",
+              headers: { "X-SenaryoX-Key-Hash": AUTH.keyHashSha256 }
+            });
+            remoteEventsCache = [];
+            lastSyncTs = "";
+            knownSessionIds.clear();
+            knownHotIds.clear();
+          } catch {}
+        }
       }
+      selectedSid = null;
+      renderDashboard();
     });
     $("#btnExportCsv").addEventListener("click", () => {
-      const header = "ts,event,sid,utm_source,utm_medium,utm_campaign,device,chapter_id,plan_id,method,amount,primary_leak\n";
+      const header = "ts,event,sid,country,city,os,browser,utm_source,utm_medium,utm_campaign,section,chapter_id,plan_id,method,amount,primary_leak\n";
       const rows = events.map((e) =>
-        [e.ts, e.event, e.sid, e.utm_source, e.utm_medium, e.utm_campaign, e.device || "", e.chapter_id || "", e.plan_id || "", e.method || "", e.amount || "", e.primary_leak || ""]
+        [
+          e.ts, e.event, e.sid, e.country || "", e.city || "", e.os || "", e.browser || "",
+          e.utm_source, e.utm_medium, e.utm_campaign, e.section || e.active_section || "",
+          e.chapter_id || "", e.plan_id || "", e.method || "", e.amount || "", e.primary_leak || ""
+        ]
           .map(csvCell)
           .join(",")
       );
@@ -608,12 +1099,16 @@
 
     // UTM builder
     function updateUtm() {
-      const rawBase = ($("#utmBase").value || `${CFG.siteUrl}/`).trim().split("#")[0];
+      utmDraft.medium = $("#utmMedium").value;
+      utmDraft.anchor = $("#utmAnchor")?.value || "#prueba-mente";
+      utmDraft.campaign = $("#utmCampaign").value;
+      utmDraft.base = $("#utmBase").value;
+      const rawBase = (utmDraft.base || `${CFG.siteUrl}/`).trim().split("#")[0];
       const base = rawBase || `${CFG.siteUrl}/`;
       const sep = base.includes("?") ? "&" : "?";
-      const med = $("#utmMedium").value;
-      const anchor = $("#utmAnchor")?.value || "#prueba-mente";
-      const camp = encodeURIComponent($("#utmCampaign").value.trim() || "es_contrato_medianoche");
+      const med = utmDraft.medium;
+      const anchor = utmDraft.anchor;
+      const camp = encodeURIComponent(utmDraft.campaign.trim() || "es_contrato_medianoche");
       $("#utmResult").value = `${base}${sep}utm_source=youtube&utm_medium=${med}&utm_campaign=${camp}${anchor}`;
     }
     $("#utmMedium").addEventListener("change", updateUtm);
@@ -639,7 +1134,7 @@
       box.innerHTML = `
         <strong>Yeni özel anahtar (YALNIZCA kendi bilgisayarınızda saklayın):</strong>
         <code>${newKey}</code>
-        <strong style="display:block;margin-top:10px;">Yeni SHA-256 özeti (analytics/auth-config.js içine yapıştırın):</strong>
+        <strong style="display:block;margin-top:10px;">Yeni SHA-256 özeti (analytics/auth-config.js ve Cloudflare ADMIN_KEY_HASH içine yapıştırın):</strong>
         <code>${newHash}</code>
       `;
     });
@@ -649,7 +1144,8 @@
     const autoUnlocked = await tryAutoKeyFromFragment();
     if (autoUnlocked || hasValidSession()) {
       renderDashboard();
-      syncRemoteEvents();
+      await syncRemoteEvents(false);
+      startLivePolling();
       return;
     }
     $("#unlockForm").addEventListener("submit", async (e) => {
@@ -659,7 +1155,8 @@
       if (digest === AUTH.keyHashSha256) {
         persistSession($("#rememberPc").checked);
         renderDashboard();
-        syncRemoteEvents();
+        await syncRemoteEvents(false);
+        startLivePolling();
       } else {
         $("#gateError").hidden = false;
       }
