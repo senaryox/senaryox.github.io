@@ -44,6 +44,15 @@ body {
 
 img { max-width: 100%; display: block; }
 a { color: inherit; text-decoration: none; }
+a[x-apple-data-detectors],
+chrome_annotation,
+.hero h1 a,
+.eyebrow-pill a {
+  color: inherit !important;
+  text-decoration: none !important;
+  border-bottom: 0 !important;
+  pointer-events: none;
+}
 button, input, textarea, select { font-family: inherit; }
 
 .container {
