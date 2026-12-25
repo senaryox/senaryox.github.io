@@ -1,9 +1,9 @@
 /**
  * SenaryoX Analytics — Optional Free-Tier Remote Backend (Cloudflare Worker + KV)
  *
- * When you deploy SenaryoX on GitHub Pages, localStorage only stores events from
+ * When you deploy SenaryoX on GitHub Pages / Cloudflare Pages, localStorage only stores events from
  * the current browser. To collect REAL multi-visitor traffic from all of Spain
- * (YouTube Shorts clicks, Bizum sales, etc.) into your key-gated dashboard:
+ * (YouTube Shorts clicks, quiz completions, Gumroad redirects & sales, etc.) into your key-gated dashboard:
  *
  * 1) Create a free Cloudflare account -> Workers & Pages -> Create Worker.
  * 2) Bind a KV namespace named `SENARYOX_KV`.
@@ -49,9 +49,10 @@ export default {
           status: 401, headers: { ...cors, "Content-Type": "application/json" }
         });
       }
-      const days = Number(url.searchParams.get("days") || 14);
+      const rawDays = Number(url.searchParams.get("days") || 14);
+      const days = Math.max(1, Math.min(Number.isFinite(rawDays) ? rawDays : 14, 60));
       const out = [];
-      for (let i = 0; i < Math.min(days, 60); i++) {
+      for (let i = 0; i < days; i++) {
         const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
         const chunk = JSON.parse((await env.SENARYOX_KV.get(`events:${d}`)) || "[]");
         out.push(...chunk);

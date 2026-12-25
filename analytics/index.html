@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-  <link rel="stylesheet" href="analytics.css" />
+  <link rel="stylesheet" href="analytics.css?v=2" />
 </head>
 <body>
   <!-- Key-Only Gate (no bypass button, no dashboard DOM rendered until verified) -->
@@ -22,7 +22,7 @@
       <div class="lock-pill">Yalnızca SHA-256 anahtarı ile özel erişim</div>
       <h1>SenaryoX Özel Paneli</h1>
       <p class="gate-desc">
-        Gerçek zamanlı analitiği, satışları (Bizum / Kart) ve YouTube kampanya atıflarını açmak için ana erişim anahtarınızı girin.
+        Gerçek zamanlı analitiği, Gumroad satışlarını (Kart / Apple Pay / PayPal) ve YouTube kampanya atıflarını açmak için ana erişim anahtarınızı girin.
       </p>
       <form id="unlockForm" autocomplete="off">
         <label class="gate-label" for="keyInput">Erişim anahtarı</label>
@@ -44,8 +44,8 @@
   <!-- Authenticated Dashboard Root (empty until unlocked) -->
   <div id="dashboardRoot" hidden></div>
 
-  <script src="../config.js"></script>
-  <script src="auth-config.js"></script>
-  <script src="analytics.js"></script>
+  <script src="../config.js?v=2"></script>
+  <script src="auth-config.js?v=2"></script>
+  <script src="analytics.js?v=2"></script>
 </body>
 </html>
