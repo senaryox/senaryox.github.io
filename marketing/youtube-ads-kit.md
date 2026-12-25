@@ -18,20 +18,22 @@
 
 ---
 
-## 2. Enlaces UTM listos para pegar (rastreados en SenaryoX Analytics)
+## 2. Enlaces UTM optimizados para alta conversión (rastreados en SenaryoX Analytics)
 
-1. **Short 1 — Detector de humo:**
-   `https://jjsnicat.github.io/senaryox/?utm_source=youtube&utm_medium=shorts&utm_campaign=es_detector_humo#precios`
-2. **Short 2 — Contrato de medianoche:**
-   `https://jjsnicat.github.io/senaryox/?utm_source=youtube&utm_medium=shorts&utm_campaign=es_contrato_medianoche#precios`
-3. **Short 3 — Mito de la fuerza de voluntad:**
-   `https://jjsnicat.github.io/senaryox/?utm_source=youtube&utm_medium=shorts&utm_campaign=es_mito_voluntad#precios`
-4. **Short 4 — Paradoja de las 24 mermeladas:**
-   `https://jjsnicat.github.io/senaryox/?utm_source=youtube&utm_medium=shorts&utm_campaign=es_24_mermeladas#precios`
-5. **Short 5 — Truco visual de 3 minutos (Tetris):**
-   `https://jjsnicat.github.io/senaryox/?utm_source=youtube&utm_medium=shorts&utm_campaign=es_tetris_3min#precios`
-6. **Vídeo In-Stream 60 s (Principal):**
-   `https://jjsnicat.github.io/senaryox/?utm_source=youtube&utm_medium=in_stream&utm_campaign=es_libro_completo_v1#precios`
+> **Truco CRO clave:** El tráfico frío de YouTube Shorts convierte mucho mejor cuando aterriza primero en el **Experimento Mental de 10 s (`#prueba-mente`)** o en el **Escáner Mental de 45 s (`#diagnostico`)** en lugar de ir directo al precio.
+
+1. **Short 1 — Detector de humo (→ Escáner 45 s):**
+   `https://senaryox.pages.dev/?utm_source=youtube&utm_medium=shorts&utm_campaign=es_detector_humo#diagnostico`
+2. **Short 2 — Contrato de medianoche (→ Experimento 10 s):**
+   `https://senaryox.pages.dev/?utm_source=youtube&utm_medium=shorts&utm_campaign=es_contrato_medianoche#prueba-mente`
+3. **Short 3 — Mito de la fuerza de voluntad (→ Experimento 10 s):**
+   `https://senaryox.pages.dev/?utm_source=youtube&utm_medium=shorts&utm_campaign=es_mito_voluntad#prueba-mente`
+4. **Short 4 — Paradoja de las 24 mermeladas (→ Escáner 45 s):**
+   `https://senaryox.pages.dev/?utm_source=youtube&utm_medium=shorts&utm_campaign=es_24_mermeladas#diagnostico`
+5. **Short 5 — Truco visual de 3 minutos / Tetris (→ Interior del libro):**
+   `https://senaryox.pages.dev/?utm_source=youtube&utm_medium=shorts&utm_campaign=es_tetris_3min#interior`
+6. **Vídeo In-Stream 60 s (Tráfico caliente / retargeting → Precios):**
+   `https://senaryox.pages.dev/?utm_source=youtube&utm_medium=in_stream&utm_campaign=es_libro_completo_v1#precios`
 
 ---
 
