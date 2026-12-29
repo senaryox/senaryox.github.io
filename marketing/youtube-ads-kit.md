@@ -48,7 +48,7 @@
 ### Short #2 — «El contrato de medianoche» (Intro)
 - **0–3 s (Hook):** *"¿Por qué a las 23:40 te sientes invencible y por la mañana no cumples nada?"*
 - **3–20 s (Valor):** *"Se llama el contrato de medianoche: firmas promesas con tu versión de mañana cuando menos energía tienes. A medianoche todo parece fácil; a las 7:30 despiertas cansado y con mensajes sin responder. La gente constante no pelea más duro: cambia el diseño de su entorno."*
-- **20–28 s (CTA):** *"Descarga la guía SenaryoX en español con cuaderno interactivo de 30 días. Pago con Bizum o tarjeta."*
+- **20–28 s (CTA):** *"Descarga la guía SenaryoX en español (PDF + EPUB + cuaderno interactivo de 30 días). Pago seguro con Tarjeta, Apple Pay o PayPal y garantía de 14 días."*
 
 ### Short #3 — «El mito de la fuerza de voluntad» (Cap. 9)
 - **0–3 s (Hook):** *"Te mintieron sobre la fuerza de voluntad."*
@@ -72,7 +72,7 @@
 - **0–5 s (Antes de saltar):** *"Si te pasas la noche prometiéndote cambiar mañana, pero siempre vuelves al punto cero… no te falta fuerza de voluntad."*
 - **5–25 s:** *"El problema es que te dieron la máquina más compleja del mundo —tu mente— sin manual de instrucciones. Por eso desahogar la ira la aumenta, releer apuntes no fija memoria y dormir 6 horas rinde igual que llevar dos noches sin dormir."*
 - **25–48 s:** *"En **SenaryoX — Trabajar con la Mente** traducimos 148 estudios científicos reales en 30 capítulos prácticos en español: ansiedad, disciplina, aprendizaje rápido en 7 días, defensa contra gaslighting y manipulación, sueño y neuroplasticidad. Incluye cuaderno interactivo de 30 días y 20 fórmulas verbales listas para copiar."*
-- **48–60 s (CTA):** *"Lee los dos primeros capítulos gratis hoy. Paga de forma segura con Bizum, Visa o Apple Pay con acceso inmediato. Pulsa el botón de abajo."*
+- **48–60 s (CTA):** *"Lee los dos primeros capítulos gratis hoy. Paga de forma segura con Tarjeta, Apple Pay, Google Pay o PayPal con descarga inmediata en PDF + EPUB y garantía de 14 días. Pulsa el botón de abajo."*
 
 ---
 
@@ -84,7 +84,7 @@
   - `Guía práctica + Cuaderno`
   - `Lee gratis los Caps. 1 y 2`
 - **Descripciones (≤ 90 car.):**
-  - `Ciencia aplicada a hábitos, emociones, foco y anti-manipulación. Acceso con Bizum.`
+  - `Ciencia aplicada a hábitos, emociones, foco y anti-manipulación. PDF + EPUB + Garantía 14 días.`
   - `Deja de pelear con tu mente. 30 capítulos en español y tracker interactivo de 30 días.`
 - **Palabras clave / Intención personalizada en España:**
   - `cómo dejar de procrastinar`, `disciplina hábitos`, `psicología oscura manipulación`, `cómo dormir mejor`, `neurociencia productividad`, `controlar ansiedad`, `libros psicología práctica`.
