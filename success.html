@@ -28,50 +28,106 @@
     <a href="./#cuaderno" class="btn btn-outline-light btn-lg btn-block" style="margin-top:10px;">Abrir Cuaderno de 30 días</a>
     <p class="success-foot">Recibo y factura IVA enviados a tu correo por Gumroad. Soporte: hola@senaryox.es</p>
   </main>
-  <script src="config.js?v=3"></script>
+  <script src="config.js?v=4"></script>
   <script>
     (function () {
       const p = new URLSearchParams(window.location.search);
       const rawPlan = (p.get("plan") || "complete").toLowerCase();
       const valid = ["digital", "complete", "pro"];
       const plan = valid.includes(rawPlan) ? rawPlan : "complete";
-      const method = p.get("method") || "card";
       const cfg = window.SENARYOX_CONFIG;
       const planObj = (cfg && cfg.payments && cfg.payments.plans[plan]) || { name: "Edición Completa", price: 24.9 };
+
+      // Preserve the real payment method chosen before Gumroad redirect (Apple Pay / PayPal / Card)
+      let method = p.get("method") || "card";
+      try {
+        const savedMethod = localStorage.getItem("sx_last_method");
+        const savedMethodTs = Number(localStorage.getItem("sx_last_method_ts") || 0);
+        if (savedMethod && (!p.get("method") || p.get("method") === "card") && Date.now() - savedMethodTs < 2 * 60 * 60 * 1000) {
+          method = savedMethod;
+        }
+      } catch {}
 
       localStorage.setItem("senaryox_unlocked_plan_v1", plan);
       document.getElementById("planMsg").textContent =
         `Tu plan «${planObj.name}» ya está desbloqueado en este dispositivo. Disfruta de los 30 capítulos, el cuaderno interactivo de 30 días y las 20 fórmulas verbales.`;
 
       try {
-        const saleKey = p.get("sale_id") || p.get("order_id") || `${plan}_${new Date().toISOString().slice(0, 10)}`;
+        const saleId = (p.get("sale_id") || p.get("order_id") || "").trim();
+        const saleKey = saleId || `${plan}_${new Date().toISOString().slice(0, 10)}`;
         const dedupKey = `sx_purchase_logged_${saleKey}`;
         if (!localStorage.getItem(dedupKey)) {
           localStorage.setItem(dedupKey, "1");
-          const key = (cfg && cfg.analytics && cfg.analytics.storageKey) || "senaryox_analytics_events_v1";
-          const events = JSON.parse(localStorage.getItem(key) || "[]");
+
+          // Restore original session & UTM attribution even if Gumroad opened a new tab or email link
+          let sid = sessionStorage.getItem("sx_sid") || "";
+          if (!sid) {
+            const lastSid = localStorage.getItem("sx_last_sid") || "";
+            const lastSidTs = Number(localStorage.getItem("sx_last_sid_ts") || 0);
+            if (lastSid && Date.now() - lastSidTs < 24 * 60 * 60 * 1000) {
+              sid = lastSid;
+            } else {
+              sid = "s_gr_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+            }
+          }
+
+          const utmTs = Number(localStorage.getItem("sx_utm_ts") || 0);
+          const utmFresh = Date.now() - utmTs < 30 * 24 * 60 * 60 * 1000;
+          const utmSource =
+            p.get("utm_source") ||
+            sessionStorage.getItem("sx_utm_source") ||
+            (utmFresh ? localStorage.getItem("sx_utm_source") : "") ||
+            "direct";
+          const utmMedium =
+            p.get("utm_medium") ||
+            sessionStorage.getItem("sx_utm_medium") ||
+            (utmFresh ? localStorage.getItem("sx_utm_medium") : "") ||
+            "organic";
+          const utmCampaign =
+            p.get("utm_campaign") ||
+            sessionStorage.getItem("sx_utm_campaign") ||
+            (utmFresh ? localStorage.getItem("sx_utm_campaign") : "") ||
+            "none";
+
+          const isAdmin = Boolean(localStorage.getItem("senaryox_admin_session_v1"));
           const evt = {
-            id: "e_" + Math.random().toString(36).slice(2, 9),
+            id: saleId ? `sale_${saleId}` : "e_" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3),
+            sale_id: saleId || undefined,
             ts: new Date().toISOString(),
             event: "purchase_completed",
-            sid: sessionStorage.getItem("sx_sid") || "gumroad_return",
-            utm_source: sessionStorage.getItem("sx_utm_source") || "direct",
-            utm_medium: sessionStorage.getItem("sx_utm_medium") || "organic",
-            utm_campaign: sessionStorage.getItem("sx_utm_campaign") || "none",
+            sid,
+            page: "/success.html",
+            utm_source: utmSource,
+            utm_medium: utmMedium,
+            utm_campaign: utmCampaign,
             plan_id: plan,
             method,
             amount: planObj.price,
-            device: window.innerWidth < 768 ? "mobile" : "desktop"
+            device: window.innerWidth < 768 ? "mobile" : "desktop",
+            ...(isAdmin ? { is_admin: true } : {})
           };
+
+          const key = (cfg && cfg.analytics && cfg.analytics.storageKey) || "senaryox_analytics_events_v1";
+          const events = JSON.parse(localStorage.getItem(key) || "[]");
           events.push(evt);
           localStorage.setItem(key, JSON.stringify(events));
+
           if (cfg && cfg.analytics && cfg.analytics.remoteEndpoint) {
-            fetch(cfg.analytics.remoteEndpoint, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(evt),
-              keepalive: true
-            }).catch(() => {});
+            const body = JSON.stringify(evt);
+            let sent = false;
+            if (navigator.sendBeacon) {
+              try {
+                sent = navigator.sendBeacon(cfg.analytics.remoteEndpoint, new Blob([body], { type: "text/plain;charset=UTF-8" }));
+              } catch {}
+            }
+            if (!sent) {
+              fetch(cfg.analytics.remoteEndpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body,
+                keepalive: true
+              }).catch(() => {});
+            }
           }
         }
       } catch {}

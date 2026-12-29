@@ -111,13 +111,19 @@ window.SENARYOX_CONFIG = {
     storageKey: "senaryox_analytics_events_v1",
     remoteEndpoint:
       typeof window !== "undefined" && window.location && window.location.protocol === "https:"
-        ? (window.location.hostname === "senaryox.pages.dev" || window.location.hostname === "senaryox.es"
+        ? (window.location.hostname === "senaryox.pages.dev" ||
+           window.location.hostname === "senaryox.es" ||
+           window.location.hostname === "www.senaryox.es" ||
+           window.location.hostname.endsWith(".senaryox.pages.dev")
             ? "/api/event"
             : "https://senaryox.pages.dev/api/event")
         : "",
     remoteReadEndpoint:
       typeof window !== "undefined" && window.location &&
-      (window.location.hostname === "senaryox.pages.dev" || window.location.hostname === "senaryox.es")
+      (window.location.hostname === "senaryox.pages.dev" ||
+       window.location.hostname === "senaryox.es" ||
+       window.location.hostname === "www.senaryox.es" ||
+       window.location.hostname.endsWith(".senaryox.pages.dev"))
         ? "/api/stats"
         : "https://senaryox.pages.dev/api/stats",
     livePollMs: 4000,

@@ -62,38 +62,110 @@
     "paywall_cta_click",
     "exit_modal_open"
   ]);
+  const BOT_UA_RE =
+    /bot\b|crawler|spider|headless|lighthouse|pagespeed|adsbot|google-inspectiontool|mediapartners|facebookexternalhit|facebot|slurp|bingpreview|bytespider|ahrefs|semrush|petalbot|yandex|baiduspider|duckduckbot|applebot|gptbot|claudebot|oai-searchbot|twitterbot|linkedinbot|telegrambot|discordbot|slackbot|puppeteer|playwright|selenium|phantomjs|^whatsapp\//i;
+  const OWN_HOSTS = new Set([
+    "senaryox.pages.dev",
+    "senaryox.es",
+    "www.senaryox.es",
+    "senaryox.github.io",
+    window.location.hostname
+  ]);
+  const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
+  const UTM_TTL_MS = 30 * 24 * 60 * 60 * 1000;
   let remoteQueue = [];
   let flushTimer = null;
 
+  function isLikelyBot() {
+    try {
+      if (navigator.webdriver) return true;
+      const ua = navigator.userAgent || "";
+      if (!ua || BOT_UA_RE.test(ua)) return true;
+    } catch {}
+    return false;
+  }
+
+  function isAdminBrowser() {
+    try {
+      return Boolean(localStorage.getItem("senaryox_admin_session_v1"));
+    } catch {
+      return false;
+    }
+  }
+
+  function getExternalReferrerHost() {
+    try {
+      if (!document.referrer) return "";
+      const host = new URL(document.referrer).hostname.replace(/^www\./, "").toLowerCase();
+      if (!host || OWN_HOSTS.has(host) || host.endsWith(".senaryox.pages.dev")) return "";
+      return host;
+    } catch {
+      return "";
+    }
+  }
+
   function getUtm() {
     const p = new URLSearchParams(window.location.search);
+    const refHost = getExternalReferrerHost();
     let refSource = "direct";
+    if (refHost) {
+      if (refHost.includes("youtube") || refHost.includes("youtu.be")) refSource = "youtube";
+      else if (refHost.includes("instagram")) refSource = "instagram";
+      else if (refHost.includes("tiktok")) refSource = "tiktok";
+      else if (refHost.includes("google")) refSource = "google";
+      else if (refHost.includes("whatsapp") || refHost.includes("wa.me")) refSource = "whatsapp";
+      else refSource = refHost;
+    }
+
+    let lsSource = "";
+    let lsMedium = "";
+    let lsCampaign = "";
     try {
-      const ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : "";
-      if (ref.includes("youtube") || ref.includes("youtu.be")) refSource = "youtube";
-      else if (ref.includes("instagram")) refSource = "instagram";
-      else if (ref.includes("tiktok")) refSource = "tiktok";
-      else if (ref.includes("google")) refSource = "google";
-      else if (ref.includes("whatsapp") || ref.includes("wa.me")) refSource = "whatsapp";
-      else if (ref && ref !== window.location.hostname) refSource = ref;
+      const utmTs = Number(localStorage.getItem("sx_utm_ts") || 0);
+      if (utmTs && Date.now() - utmTs < UTM_TTL_MS) {
+        lsSource = localStorage.getItem("sx_utm_source") || "";
+        lsMedium = localStorage.getItem("sx_utm_medium") || "";
+        lsCampaign = localStorage.getItem("sx_utm_campaign") || "";
+      }
     } catch {}
+
+    const urlSrc = p.get("utm_source");
+    const urlMed = p.get("utm_medium");
+    const urlCamp = p.get("utm_campaign");
+
     const utm = {
-      source: p.get("utm_source") || sessionStorage.getItem("sx_utm_source") || refSource,
-      medium: p.get("utm_medium") || sessionStorage.getItem("sx_utm_medium") || "organic",
-      campaign: p.get("utm_campaign") || sessionStorage.getItem("sx_utm_campaign") || "none"
+      source: urlSrc || sessionStorage.getItem("sx_utm_source") || (refSource !== "direct" ? refSource : "") || lsSource || "direct",
+      medium: urlMed || sessionStorage.getItem("sx_utm_medium") || (urlSrc ? "cpc" : "") || (refSource !== "direct" ? "referral" : "") || lsMedium || "organic",
+      campaign: urlCamp || sessionStorage.getItem("sx_utm_campaign") || lsCampaign || "none"
     };
-    if (p.get("utm_source")) sessionStorage.setItem("sx_utm_source", utm.source);
-    if (p.get("utm_medium")) sessionStorage.setItem("sx_utm_medium", utm.medium);
-    if (p.get("utm_campaign")) sessionStorage.setItem("sx_utm_campaign", utm.campaign);
+
+    if (urlSrc || urlMed || urlCamp || (refSource !== "direct" && !sessionStorage.getItem("sx_utm_source"))) {
+      try {
+        sessionStorage.setItem("sx_utm_source", utm.source);
+        sessionStorage.setItem("sx_utm_medium", utm.medium);
+        sessionStorage.setItem("sx_utm_campaign", utm.campaign);
+        localStorage.setItem("sx_utm_source", utm.source);
+        localStorage.setItem("sx_utm_medium", utm.medium);
+        localStorage.setItem("sx_utm_campaign", utm.campaign);
+        localStorage.setItem("sx_utm_ts", String(Date.now()));
+      } catch {}
+    }
     return utm;
   }
 
   function getSessionId() {
+    const now = Date.now();
     let sid = sessionStorage.getItem("sx_sid");
-    if (!sid) {
-      sid = "s_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    const lastTs = Number(sessionStorage.getItem("sx_sid_ts") || 0);
+    if (!sid || (lastTs && now - lastTs > SESSION_TIMEOUT_MS)) {
+      sid = "s_" + Math.random().toString(36).slice(2, 10) + now.toString(36);
       sessionStorage.setItem("sx_sid", sid);
     }
+    sessionStorage.setItem("sx_sid_ts", String(now));
+    try {
+      localStorage.setItem("sx_last_sid", sid);
+      localStorage.setItem("sx_last_sid_ts", String(now));
+    } catch {}
     return sid;
   }
 
@@ -102,24 +174,35 @@
       clearTimeout(flushTimer);
       flushTimer = null;
     }
-    if (!CFG.analytics.remoteEndpoint || !remoteQueue.length) return;
-    const batch = remoteQueue.splice(0, 30);
-    const body = JSON.stringify(batch.length === 1 ? batch[0] : { batch });
-    if (useBeacon && navigator.sendBeacon) {
-      try {
-        const blob = new Blob([body], { type: "text/plain;charset=UTF-8" });
-        if (navigator.sendBeacon(CFG.analytics.remoteEndpoint, blob)) return;
-      } catch {}
+    if (!CFG.analytics.remoteEndpoint || !remoteQueue.length) return true;
+    let allBeaconSent = true;
+    let safety = 0;
+    while (remoteQueue.length && safety < 5) {
+      safety++;
+      const batch = remoteQueue.splice(0, 30);
+      const body = JSON.stringify(batch.length === 1 ? batch[0] : { batch });
+      if (useBeacon && navigator.sendBeacon) {
+        try {
+          const blob = new Blob([body], { type: "text/plain;charset=UTF-8" });
+          if (navigator.sendBeacon(CFG.analytics.remoteEndpoint, blob)) continue;
+        } catch {}
+        allBeaconSent = false;
+      } else {
+        allBeaconSent = false;
+      }
+      fetch(CFG.analytics.remoteEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+        keepalive: true
+      }).catch(() => {});
+      if (!useBeacon) break;
     }
-    fetch(CFG.analytics.remoteEndpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body,
-      keepalive: true
-    }).catch(() => {});
+    return allBeaconSent;
   }
 
   function track(eventName, props = {}) {
+    if (isLikelyBot()) return;
     const utm = getUtm();
     const evt = {
       id: "e_" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3),
@@ -131,6 +214,7 @@
       utm_medium: utm.medium,
       utm_campaign: utm.campaign,
       device: window.innerWidth < 768 ? "mobile" : "desktop",
+      ...(isAdminBrowser() ? { is_admin: true } : {}),
       ...props
     };
     const key = CFG.analytics.storageKey;
@@ -171,6 +255,7 @@
       { sel: ".final-cta-band", id: "final-cta", label: "Kapanış Satış Bölümü" }
     ];
 
+    const trackedEls = SECTIONS.map((s) => ({ ...s, el: $(s.sel) })).filter((s) => s.el);
     let activeSection = { id: "hero", label: "Üst Giriş (Hero)" };
     let maxScrollPct = 0;
     const seenSections = new Set(["hero"]);
@@ -179,6 +264,7 @@
     let engagedMs = 0;
     let visibleSince = document.hidden ? 0 : Date.now();
     let exitSent = false;
+    const hadInitialHash = Boolean(window.location.hash && window.location.hash.length > 1);
 
     function getEngagedSeconds() {
       const live = !document.hidden && visibleSince ? Date.now() - visibleSince : 0;
@@ -190,70 +276,85 @@
       return Math.min(100, Math.max(0, Math.round((window.scrollY / docH) * 100)));
     }
 
-    if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            const meta = entry.target.__sxSectionMeta;
-            if (!meta) return;
-            if (entry.isIntersecting) {
-              activeSection = meta;
-              if (!seenSections.has(meta.id) && !sectionTimers.has(meta.id)) {
-                const t = setTimeout(() => {
-                  sectionTimers.delete(meta.id);
-                  seenSections.add(meta.id);
-                  track("section_view", {
-                    section: meta.id,
-                    section_label: meta.label,
-                    scroll_pct: computeScrollPct()
-                  });
-                }, 650);
-                sectionTimers.set(meta.id, t);
-              }
-            } else if (sectionTimers.has(meta.id)) {
-              clearTimeout(sectionTimers.get(meta.id));
-              sectionTimers.delete(meta.id);
-            }
-          });
-        },
-        { threshold: 0.25 }
-      );
+    // Viewport-overlap section detector (accurate even for 4000px-tall mobile sections where threshold: 0.25 fails!)
+    function evaluateVisibleSections() {
+      const vh = window.innerHeight || 700;
+      // Ignore abnormal virtual bot viewports (> 3000px tall) at scrollY === 0
+      if (vh > 3000 && window.scrollY === 0) return;
 
-      SECTIONS.forEach((s) => {
-        const el = $(s.sel);
-        if (el) {
-          el.__sxSectionMeta = s;
-          io.observe(el);
+      let bestSection = null;
+      let bestVisiblePx = 0;
+
+      for (const meta of trackedEls) {
+        const rect = meta.el.getBoundingClientRect();
+        if (rect.height <= 0) continue;
+        const visibleTop = Math.max(rect.top, 0);
+        const visibleBottom = Math.min(rect.bottom, vh);
+        const visiblePx = Math.max(0, visibleBottom - visibleTop);
+        const minNeeded = Math.min(160, rect.height * 0.35);
+        const isClearlyVisible = visiblePx >= minNeeded;
+
+        if (visiblePx > bestVisiblePx) {
+          bestVisiblePx = visiblePx;
+          bestSection = meta;
         }
-      });
+
+        // Prevent headless no-CSS crawlers from marking all below-the-fold sections at scrollY === 0
+        const absTop = rect.top + window.scrollY;
+        const allowAtZeroScroll = hadInitialHash || absTop < Math.max(vh, 1100);
+        const canMarkSeen = isClearlyVisible && (window.scrollY > 0 || allowAtZeroScroll);
+
+        if (canMarkSeen) {
+          if (!seenSections.has(meta.id) && !sectionTimers.has(meta.id)) {
+            const t = setTimeout(() => {
+              sectionTimers.delete(meta.id);
+              seenSections.add(meta.id);
+              track("section_view", {
+                section: meta.id,
+                section_label: meta.label,
+                scroll_pct: computeScrollPct()
+              });
+            }, 650);
+            sectionTimers.set(meta.id, t);
+          }
+        } else if (sectionTimers.has(meta.id)) {
+          clearTimeout(sectionTimers.get(meta.id));
+          sectionTimers.delete(meta.id);
+        }
+      }
+
+      if (bestSection) {
+        activeSection = { id: bestSection.id, label: bestSection.label };
+      }
     }
 
     let scrollTick = null;
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (scrollTick) return;
-        scrollTick = setTimeout(() => {
-          scrollTick = null;
-          const pct = computeScrollPct();
-          if (pct > maxScrollPct) maxScrollPct = pct;
-          [25, 50, 75, 90].forEach((m) => {
-            if (pct >= m && !scrollMilestones.has(m)) {
-              scrollMilestones.add(m);
-              track("scroll_depth", { depth: m, section: activeSection.id, section_label: activeSection.label });
-            }
-          });
-        }, 250);
-      },
-      { passive: true }
-    );
+    function scheduleSectionCheck() {
+      if (scrollTick) return;
+      scrollTick = setTimeout(() => {
+        scrollTick = null;
+        evaluateVisibleSections();
+        const pct = computeScrollPct();
+        if (pct > maxScrollPct) maxScrollPct = pct;
+        [25, 50, 75, 90].forEach((m) => {
+          if (pct >= m && !scrollMilestones.has(m)) {
+            scrollMilestones.add(m);
+            track("scroll_depth", { depth: m, section: activeSection.id, section_label: activeSection.label });
+          }
+        });
+      }, 200);
+    }
 
-    // Passive click watcher for navigation links & main CTAs
+    window.addEventListener("scroll", scheduleSectionCheck, { passive: true });
+    window.addEventListener("resize", scheduleSectionCheck, { passive: true });
+    setTimeout(evaluateVisibleSections, 350);
+
+    // Passive click watcher for navigation links & hero links (excludes elements with dedicated trackers)
     document.addEventListener(
       "click",
       (e) => {
-        const link = e.target.closest("a[href^='#'], .nav-links a, .hero-actions a, .hero-actions button");
-        if (!link) return;
+        const link = e.target.closest("a[href^='#'], .nav-links a, .hero-cta a");
+        if (!link || link.id === "ribbonCta" || link.hasAttribute("data-open-checkout")) return;
         const label = (link.textContent || "").trim().replace(/\s+/g, " ").slice(0, 48);
         const href = link.getAttribute("href") || "";
         if (label) track("cta_click", { source: href || "hero_btn", label });
@@ -270,6 +371,7 @@
         clearInterval(pingInterval);
         return;
       }
+      evaluateVisibleSections();
       track("active_ping", {
         active_section: activeSection.id,
         section_label: activeSection.label,
@@ -287,6 +389,13 @@
         flushRemoteQueue(true);
       } else {
         visibleSince = Date.now();
+      }
+    });
+
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted) {
+        exitSent = false;
+        visibleSince = document.hidden ? 0 : Date.now();
       }
     });
 
@@ -1217,7 +1326,7 @@
       });
       const waBtn = $("#btnShareWa");
       if (waBtn) {
-        const waText = `Acabo de hacer el Escáner Mental de 45 s de SenaryoX y me salió: «${profile.title}» (Alarma ${pcts.alarm}%, Hábitos ${pcts.discipline}%, Límites ${pcts.boundaries}%, Energía ${pcts.energy}%). Hazlo tú a ver cuál es tu fuga mental: https://senaryox.pages.dev/#diagnostico`;
+        const waText = `Acabo de hacer el Escáner Mental de 45 s de SenaryoX y me salió: «${profile.title}» (Alarma ${pcts.alarm}%, Hábitos ${pcts.discipline}%, Límites ${pcts.boundaries}%, Energía ${pcts.energy}%). Hazlo tú a ver cuál es tu fuga mental: https://senaryox.pages.dev/?utm_source=whatsapp&utm_medium=share&utm_campaign=quiz_viral#diagnostico`;
         waBtn.href = `https://wa.me/?text=${encodeURIComponent(waText)}`;
         waBtn.addEventListener("click", () => track("quiz_share_whatsapp", { primary_leak: topKey }));
       }
@@ -2241,7 +2350,7 @@
         spawnGoldBurst(evt.clientX, evt.clientY, 32);
       }
       saveJson(STORE_READ, Array.from(s));
-      openChapter(id);
+      openChapter(id, true);
     });
 
     renderChapterList($("#chapterSearch").value);
@@ -2728,7 +2837,7 @@
             <div class="script-card spotlight-card ${!unlocked ? "script-free" : ""}">
               <div class="script-head">
                 <span>${s.id}. ${esc(s.situation)} ${!unlocked ? "· Muestra gratis" : ""}</span>
-                <button class="copy-btn" data-copy="${esc(s.phrase)}" type="button">Copiar</button>
+                <button class="copy-btn" data-copy="${esc(s.phrase)}" data-script-id="${s.id}" type="button">Copiar</button>
               </div>
               <p>«${esc(s.phrase)}»</p>
             </div>
@@ -2753,7 +2862,7 @@
       b.addEventListener("click", () => {
         navigator.clipboard?.writeText(b.dataset.copy).catch(() => {});
         showToast("Fórmula copiada al portapapeles.");
-        track("script_copy");
+        track("script_copy", { script_id: Number(b.dataset.scriptId || 0) || undefined });
       });
     });
 
@@ -2916,12 +3025,24 @@
     }
 
     if (!CFG.payments.demoMode && plan.checkoutUrl) {
+      try {
+        localStorage.setItem("sx_last_method", selectedMethodId);
+        localStorage.setItem("sx_last_method_ts", String(Date.now()));
+        localStorage.setItem("sx_last_sid", getSessionId());
+        localStorage.setItem("sx_last_sid_ts", String(Date.now()));
+      } catch {}
       track("checkout_redirect", { plan_id: plan.id, method: selectedMethodId, amount: plan.price });
+      const beaconOk = flushRemoteQueue(true);
       const paramName = CFG.payments.provider === "gumroad" ? "email" : "prefilled_email";
       const sep = plan.checkoutUrl.includes("?") ? "&" : "?";
       const appliedCoupon = sessionStorage.getItem("sx_applied_coupon") || "";
       const couponSuffix = appliedCoupon ? `&offer_code=${encodeURIComponent(appliedCoupon)}` : "";
-      window.location.href = `${plan.checkoutUrl}${sep}${paramName}=${encodeURIComponent(email)}${couponSuffix}`;
+      const targetUrl = `${plan.checkoutUrl}${sep}${paramName}=${encodeURIComponent(email)}${couponSuffix}`;
+      if (beaconOk) {
+        window.location.href = targetUrl;
+      } else {
+        setTimeout(() => { window.location.href = targetUrl; }, 90);
+      }
       return;
     }
 
@@ -3184,10 +3305,7 @@
     });
 
     // Track initial page view (instant) + start live behavior observer
-    let refHost = "direct";
-    try {
-      if (document.referrer) refHost = new URL(document.referrer).hostname.replace(/^www\./, "");
-    } catch {}
+    const refHost = getExternalReferrerHost() || "direct";
     track("page_view", {
       referrer: refHost,
       screen: `${window.innerWidth}x${window.innerHeight}`,
