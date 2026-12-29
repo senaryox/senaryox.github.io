@@ -9,6 +9,7 @@
  *
  * Privacy-first (RGPD / EU compliant): Never stores raw IP addresses or emails.
  * Enriches events with aggregate geo (country/city) from Cloudflare `request.cf` and OS/browser from UA.
+ * Filters explicit crawlers/bots and normalizes drifted client clocks to server UTC time.
  */
 
 const CORS = {
@@ -16,6 +17,24 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type"
 };
+
+const JSON_HEADERS = {
+  ...CORS,
+  "Content-Type": "application/json; charset=utf-8",
+  "Cache-Control": "no-store"
+};
+
+const BOT_UA_RE =
+  /bot\b|crawler|spider|headless|lighthouse|pagespeed|adsbot|google-inspectiontool|mediapartners|facebookexternalhit|facebot|slurp|bingpreview|bytespider|ahrefs|semrush|petalbot|yandex|baiduspider|duckduckbot|applebot|gptbot|claudebot|oai-searchbot|twitterbot|linkedinbot|telegrambot|discordbot|slackbot|puppeteer|playwright|selenium|phantomjs|curl\/|wget\/|python-urllib|python-requests|go-http-client|^whatsapp\//i;
+
+const DATACENTER_ASN_RE =
+  /amazon|aws|hetzner|digitalocean|google llc|google cloud|microsoft corporation|ovh|linode|akamai connected cloud|oracle corporation|alibaba|huawei cloud|vultr|contabo|scaleway|leaseweb|choopa|m247|datacamp|cloudflare|fastly/i;
+
+function isExplicitBotUA(ua) {
+  const s = String(ua || "").trim();
+  if (!s) return true;
+  return BOT_UA_RE.test(s);
+}
 
 function parseUserAgent(ua) {
   const s = String(ua || "");
@@ -25,22 +44,41 @@ function parseUserAgent(ua) {
   else if (/Android/i.test(s)) os = "Android";
   else if (/Windows/i.test(s)) os = "Windows";
   else if (/Macintosh|Mac OS X/i.test(s)) os = "Mac";
+  else if (/CrOS/i.test(s)) os = "ChromeOS";
   else if (/Linux/i.test(s)) os = "Linux";
 
   let browser = "Tarayıcı";
   if (/Instagram/i.test(s)) browser = "Instagram";
   else if (/FBAN|FBAV/i.test(s)) browser = "Facebook";
-  else if (/Bytedance|TikTok/i.test(s)) browser = "TikTok";
+  else if (/Bytedance|TikTok|musical_ly/i.test(s)) browser = "TikTok";
   else if (/WhatsApp/i.test(s)) browser = "WhatsApp";
-  else if (/Edg\//i.test(s)) browser = "Edge";
+  else if (/YouTube|com\.google\.ios\.youtube/i.test(s)) browser = "YouTube";
+  else if (/Telegram/i.test(s)) browser = "Telegram";
+  else if (/GSA\//i.test(s)) browser = "Google App";
+  else if (/SamsungBrowser/i.test(s)) browser = "Samsung";
+  else if (/Edg\/|EdgiOS|EdgA/i.test(s)) browser = "Edge";
+  else if (/OPR\/|OPiOS|Opera/i.test(s)) browser = "Opera";
+  else if (/DuckDuckGo/i.test(s)) browser = "DuckDuckGo";
   else if (/CriOS|Chrome\//i.test(s)) browser = "Chrome";
   else if (/FxiOS|Firefox\//i.test(s)) browser = "Firefox";
   else if (/Safari\//i.test(s)) browser = "Safari";
+  else if ((os === "iPhone" || os === "iPad") && /AppleWebKit/i.test(s)) browser = "In-App (iOS)";
 
   return { os, browser };
 }
 
-function sanitizeEvent(raw, meta) {
+function normalizeTimestamp(rawTs, serverNowMs, offsetMs) {
+  if (typeof rawTs === "string" && /^\d{4}-\d{2}-\d{2}T/.test(rawTs)) {
+    const parsed = Date.parse(rawTs);
+    // Trust client timestamp only if within ±15s of server UTC (prevents skewed clocks breaking live radar & incremental sync)
+    if (Number.isFinite(parsed) && Math.abs(parsed - serverNowMs) <= 15000) {
+      return new Date(parsed).toISOString();
+    }
+  }
+  return new Date(serverNowMs + offsetMs).toISOString();
+}
+
+function sanitizeEvent(raw, meta, serverNowMs, idx) {
   if (!raw || typeof raw !== "object") return null;
   const eventName = String(raw.event || "").slice(0, 64).trim();
   if (!eventName) return null;
@@ -51,16 +89,19 @@ function sanitizeEvent(raw, meta) {
     "utm_source", "utm_medium", "utm_campaign", "device",
     "section", "section_label", "depth", "engaged_s", "max_scroll_pct", "last_section", "active_section", "scroll_pct",
     "chapter_id", "chapter_title", "unlocked",
-    "plan_id", "method", "amount", "from", "to",
+    "plan_id", "method", "amount", "from", "to", "sale_id",
     "primary_leak", "test", "answer", "reaction_s",
     "scenario", "mode", "hours_year", "euro_year",
-    "page_idx", "question_idx", "script_id", "source", "module", "tab", "label"
+    "page_idx", "question_idx", "script_id", "source", "module", "tab", "label",
+    "is_admin"
   ];
 
   for (const k of allowedKeys) {
     if (raw[k] !== undefined && raw[k] !== null && raw[k] !== "") {
       const val = raw[k];
-      if (typeof val === "number" || typeof val === "boolean") {
+      if (typeof val === "number") {
+        if (Number.isFinite(val)) clean[k] = val;
+      } else if (typeof val === "boolean") {
         clean[k] = val;
       } else {
         clean[k] = String(val).slice(0, 160);
@@ -69,7 +110,7 @@ function sanitizeEvent(raw, meta) {
   }
 
   clean.id = clean.id || `e_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
-  clean.ts = clean.ts && /^\d{4}-\d{2}-\d{2}T/.test(clean.ts) ? clean.ts : new Date().toISOString();
+  clean.ts = normalizeTimestamp(clean.ts, serverNowMs, idx);
   clean.sid = clean.sid || "s_unknown";
   clean.event = eventName;
   clean.utm_source = clean.utm_source || "direct";
@@ -82,6 +123,14 @@ function sanitizeEvent(raw, meta) {
   if (meta.region) clean.region = meta.region;
   if (meta.os) clean.os = meta.os;
   if (meta.browser) clean.browser = meta.browser;
+  if (meta.asnOrg) clean.asn_org = meta.asnOrg;
+
+  // Flag datacenter / bot-like batches (real checkout/purchase events are never downgraded)
+  const isConversionEvent =
+    eventName === "purchase_completed" || eventName === "checkout_redirect" || eventName === "checkout_open";
+  if ((meta.isDatacenter || meta.isBatchFlood) && !isConversionEvent) {
+    clean.is_bot = true;
+  }
 
   return clean;
 }
@@ -112,36 +161,59 @@ export async function onRequestPost(context) {
   const { request, env } = context;
 
   try {
+    const ua = request.headers.get("User-Agent") || "";
+    if (isExplicitBotUA(ua)) {
+      return new Response(JSON.stringify({ ok: true, ignored: "bot_ua", saved: 0 }), {
+        headers: JSON_HEADERS
+      });
+    }
+
     const rawText = await request.text();
     if (!rawText || rawText.length > 65536) {
       return new Response(JSON.stringify({ ok: false, error: "bad_size" }), {
         status: 400,
-        headers: { ...CORS, "Content-Type": "application/json" }
+        headers: JSON_HEADERS
       });
     }
 
     const parsed = JSON.parse(rawText);
     const list = Array.isArray(parsed.batch) ? parsed.batch : [parsed];
 
+    // Detect impossible headless zero-scroll section floods inside a single batch
+    const zeroScrollSections = new Set(
+      list
+        .filter((it) => it && it.event === "section_view" && !Number(it.scroll_pct || 0))
+        .map((it) => it.section)
+        .filter(Boolean)
+    );
+    const isBatchFlood = zeroScrollSections.size >= 5;
+
     const cf = request.cf || {};
-    const uaInfo = parseUserAgent(request.headers.get("User-Agent"));
+    const uaInfo = parseUserAgent(ua);
+    const asnOrg = String(cf.asOrganization || "").slice(0, 80);
+    const isDatacenter = Boolean(asnOrg && DATACENTER_ASN_RE.test(asnOrg));
+
     const meta = {
       country: cf.country || "",
       city: cf.city || "",
       region: cf.region || "",
       os: uaInfo.os,
-      browser: uaInfo.browser
+      browser: uaInfo.browser,
+      asnOrg,
+      isDatacenter,
+      isBatchFlood
     };
 
+    const serverNowMs = Date.now();
     const items = list
       .slice(0, 30)
-      .map((item) => sanitizeEvent(item, meta))
+      .map((item, idx) => sanitizeEvent(item, meta, serverNowMs, idx))
       .filter(Boolean);
 
     if (!items.length) {
       return new Response(JSON.stringify({ ok: false, error: "empty_events" }), {
         status: 400,
-        headers: { ...CORS, "Content-Type": "application/json" }
+        headers: JSON_HEADERS
       });
     }
 
@@ -162,7 +234,7 @@ export async function onRequestPost(context) {
       }
 
       return new Response(JSON.stringify({ ok: true, storage: "d1", saved: items.length }), {
-        headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" }
+        headers: JSON_HEADERS
       });
     }
 
@@ -177,7 +249,7 @@ export async function onRequestPost(context) {
       });
 
       return new Response(JSON.stringify({ ok: true, storage: "kv", saved: items.length }), {
-        headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" }
+        headers: JSON_HEADERS
       });
     }
 
@@ -195,14 +267,12 @@ export async function onRequestPost(context) {
         saved: items.length,
         warning: "Bind Cloudflare D1 database as SENARYOX_DB for permanent global real-time tracking."
       }),
-      {
-        headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" }
-      }
+      { headers: JSON_HEADERS }
     );
   } catch {
     return new Response(JSON.stringify({ ok: false, error: "bad_payload" }), {
       status: 400,
-      headers: { ...CORS, "Content-Type": "application/json" }
+      headers: JSON_HEADERS
     });
   }
 }
