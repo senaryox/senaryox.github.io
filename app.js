@@ -2940,15 +2940,30 @@
     });
   }
 
+  function getEffectiveCheckoutPrice(plan) {
+    const appliedCoupon = (sessionStorage.getItem("sx_applied_coupon") || "").trim();
+    const cfgCoupon = (CFG.payments.exitCouponCode || "").trim();
+    const pct = Number(CFG.payments.exitCouponPct || 0);
+    if (appliedCoupon && cfgCoupon && appliedCoupon.toUpperCase() === cfgCoupon.toUpperCase() && pct > 0) {
+      return Number((plan.price * (1 - pct / 100)).toFixed(2));
+    }
+    return plan.price;
+  }
+
   function syncCheckoutTotals() {
     const plan = CFG.payments.plans[selectedPlanId] || CFG.payments.plans.complete;
-    const base = plan.price / (1 + CFG.vatRate);
-    const vat = plan.price - base;
+    const effectivePrice = getEffectiveCheckoutPrice(plan);
+    const hasCoupon = effectivePrice < plan.price;
+    const base = effectivePrice / (1 + CFG.vatRate);
+    const vat = effectivePrice - base;
+    const couponCode = (sessionStorage.getItem("sx_applied_coupon") || "").trim();
 
-    $("#checkoutPlanSummary").textContent = `${plan.name} — ${eur(plan.price)} (pago único, IVA incluido)`;
+    $("#checkoutPlanSummary").textContent = hasCoupon
+      ? `${plan.name} — ${eur(effectivePrice)} (cupón ${couponCode} −${CFG.payments.exitCouponPct}% aplicado, IVA incl.)`
+      : `${plan.name} — ${eur(plan.price)} (pago único, PDF + EPUB + Web, IVA incluido)`;
     $("#coSubtotal").textContent = eur(base);
     $("#coVat").textContent = eur(vat);
-    $("#coTotal").textContent = eur(plan.price);
+    $("#coTotal").textContent = eur(effectivePrice);
     $("#demoNotice").hidden = !CFG.payments.demoMode;
     renderPayMethods();
   }
@@ -2968,12 +2983,8 @@
     }
 
     syncCheckoutTotals();
-    const consentChk = $("#chkNoRefund");
-    const consentBox = $("#consentBox");
-    if (consentChk) consentChk.checked = false;
-    if (consentBox) consentBox.classList.remove("error-shake");
     $("#checkoutModal").hidden = false;
-    track("checkout_open", { plan_id: selectedPlanId, amount: CFG.payments.plans[selectedPlanId].price });
+    track("checkout_open", { plan_id: selectedPlanId, amount: getEffectiveCheckoutPrice(CFG.payments.plans[selectedPlanId]) });
   }
 
   function renderPayMethods() {
@@ -2991,7 +3002,8 @@
       )
       .join("");
     const active = CFG.payments.methods.find((m) => m.id === selectedMethodId);
-    $("#btnConfirmPay").textContent = `Pagar con ${active ? active.name : "Tarjeta"} — ${eur(CFG.payments.plans[selectedPlanId].price)} →`;
+    const effectivePrice = getEffectiveCheckoutPrice(CFG.payments.plans[selectedPlanId]);
+    $("#btnConfirmPay").textContent = `Ir al pago seguro (${active ? active.name.split(" ")[0] : "Tarjeta"}) — ${eur(effectivePrice)} →`;
 
     $$(".pm-option", $("#payMethods")).forEach((opt) => {
       opt.addEventListener("click", () => {
@@ -3004,23 +3016,12 @@
 
   function confirmPayment() {
     const plan = CFG.payments.plans[selectedPlanId];
-    const email = $("#checkoutEmail").value.trim();
-    if (!email || !email.includes("@")) {
-      showToast("Introduce un correo electrónico válido para tu recibo.");
-      $("#checkoutEmail").focus();
-      return;
-    }
-
-    const consentChk = $("#chkNoRefund");
-    const consentBox = $("#consentBox");
-    if (CFG.payments.noRefundPolicy && consentChk && !consentChk.checked) {
-      if (consentBox) {
-        consentBox.classList.remove("error-shake");
-        void consentBox.offsetWidth;
-        consentBox.classList.add("error-shake");
-      }
-      showToast("Confirma la casilla de acceso digital inmediato (art. 103.m TRLGDCU).");
-      consentChk.focus();
+    const effectivePrice = getEffectiveCheckoutPrice(plan);
+    const emailEl = $("#checkoutEmail");
+    const email = emailEl ? emailEl.value.trim() : "";
+    if (email && !email.includes("@")) {
+      showToast("Si introduces tu correo, asegúrate de que sea válido (o déjalo vacío).");
+      emailEl.focus();
       return;
     }
 
@@ -3031,13 +3032,16 @@
         localStorage.setItem("sx_last_sid", getSessionId());
         localStorage.setItem("sx_last_sid_ts", String(Date.now()));
       } catch {}
-      track("checkout_redirect", { plan_id: plan.id, method: selectedMethodId, amount: plan.price });
+      track("checkout_redirect", { plan_id: plan.id, method: selectedMethodId, amount: effectivePrice });
       const beaconOk = flushRemoteQueue(true);
       const paramName = CFG.payments.provider === "gumroad" ? "email" : "prefilled_email";
+      const appliedCoupon = (sessionStorage.getItem("sx_applied_coupon") || "").trim();
+      const qs = new URLSearchParams();
+      if (email) qs.set(paramName, email);
+      if (appliedCoupon) qs.set("offer_code", appliedCoupon);
+      const queryStr = qs.toString();
       const sep = plan.checkoutUrl.includes("?") ? "&" : "?";
-      const appliedCoupon = sessionStorage.getItem("sx_applied_coupon") || "";
-      const couponSuffix = appliedCoupon ? `&offer_code=${encodeURIComponent(appliedCoupon)}` : "";
-      const targetUrl = `${plan.checkoutUrl}${sep}${paramName}=${encodeURIComponent(email)}${couponSuffix}`;
+      const targetUrl = queryStr ? `${plan.checkoutUrl}${sep}${queryStr}` : plan.checkoutUrl;
       if (beaconOk) {
         window.location.href = targetUrl;
       } else {
@@ -3050,8 +3054,8 @@
     track("purchase_completed", {
       plan_id: plan.id,
       method: selectedMethodId,
-      amount: plan.price,
-      email_domain: email.split("@")[1] || "unknown"
+      amount: effectivePrice,
+      email_domain: email ? (email.split("@")[1] || "unknown") : "direct"
     });
     $("#checkoutModal").hidden = true;
     updateUnlockUI();
@@ -3073,8 +3077,8 @@
       a: "100% pago único vía Gumroad con el 21% de IVA para España/UE ya incluido y factura automática. Nunca habrá cobros recurrentes ni renovaciones ocultas."
     },
     {
-      q: "¿Cómo recibo el libro y puedo leerlo desde el móvil?",
-      a: "El acceso es inmediato (en menos de 30 segundos tras pagar). Puedes leer los 30 capítulos en iPhone, Android, tablet u ordenador con modo papel, sepia u oscuro, tamaño de letra ajustable y guardado automático de tu cuaderno. El Pack Pro incluye además licencia de impresión/PDF."
+      q: "¿Cómo recibo el libro y puedo leerlo desde el móvil o Kindle?",
+      a: "El acceso es inmediato (en menos de 30 segundos tras pagar). Además de desbloquear el lector web interactivo y el cuaderno de 30 días, recibes al instante por correo tus archivos descargables permanentes en PDF y EPUB para leer para siempre en Kindle, iPhone, Android, tablet u ordenador (sin depender de un solo dispositivo)."
     },
     {
       q: "Tengo muy poco tiempo al día, ¿podré aprovecharlo?",
@@ -3089,8 +3093,8 @@
       a: "Sí. El cobro lo procesa Gumroad como Merchant of Record global con cifrado 256-bit y autenticación europea 3DS2. SenaryoX nunca ve ni almacena los datos de tu tarjeta."
     },
     {
-      q: "¿Hay devoluciones o reembolsos tras la compra?",
-      a: "Al tratarse de contenido digital con entrega y desbloqueo instantáneos, todas las ventas son definitivas conforme al art. 103.m del TRLGDCU (sin devoluciones). Precisamente por eso tienes abiertos gratis los Capítulos 1 y 2 enteros, el Escáner Mental de 45 s, el simulador anti-manipulación y 4 fórmulas verbales para comprobar la calidad antes de decidir."
+      q: "¿Hay garantía de devolución si no me convence?",
+      a: "Sí: tienes una garantía de satisfacción total de 14 días sin preguntas. Además de poder probar gratis los Capítulos 1 y 2 enteros, el Escáner Mental de 45 s y 4 fórmulas verbales antes de comprar, si tras descargar tu edición no te aporta valor real solo tienes que escribir a hola@senaryox.es y te devolvemos el 100%."
     }
   ];
 
@@ -3132,8 +3136,13 @@
     const couponBox = $("#exitCouponBox");
     const couponText = $("#exitCouponCode");
     if (couponCode && couponBox && couponText) {
-      couponText.textContent = couponCode;
+      couponText.textContent = `${couponCode} (−${CFG.payments.exitCouponPct || 15}%)`;
       couponBox.hidden = false;
+      const buyBtn = $("#exitBuyBtn");
+      if (buyBtn) {
+        const discounted = eur(CFG.payments.plans.complete.price * (1 - (CFG.payments.exitCouponPct || 15) / 100));
+        buyBtn.textContent = `Aplicar −${CFG.payments.exitCouponPct || 15}% y desbloquear por ${discounted} →`;
+      }
       $("#btnCopyExitCoupon")?.addEventListener("click", () => {
         navigator.clipboard?.writeText(couponCode).catch(() => {});
         sessionStorage.setItem("sx_applied_coupon", couponCode);

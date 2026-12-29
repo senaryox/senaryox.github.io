@@ -2912,6 +2912,21 @@ h2 {
   background: #fff3f2;
   animation: shakeX 0.35s ease;
 }
+.guarantee-pill-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(22, 163, 74, 0.32);
+  background: linear-gradient(135deg, #f2fbf5 0%, #fbf9f2 100%);
+  font-size: 0.78rem;
+  line-height: 1.48;
+  color: #2c4a37;
+  margin-bottom: 14px;
+}
+.guarantee-pill-box .gp-icon { font-size: 1.25rem; line-height: 1; margin-top: 1px; flex-shrink: 0; }
+.guarantee-pill-box strong { display: block; color: #143622; margin-bottom: 2px; font-size: 0.81rem; }
 @keyframes shakeX {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-5px); }

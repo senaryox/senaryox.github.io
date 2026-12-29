@@ -25,10 +25,10 @@ window.SENARYOX_CONFIG = {
   payments: {
     provider: "gumroad", // 'gumroad' | 'stripe-managed' | 'stripe-es' | 'paddle'
     demoMode: false, // Enlaces reales de Gumroad conectados
-    noRefundPolicy: true, // Venta digital definitiva con acceso inmediato (art. 103.m TRLGDCU)
-    // Opcional: si creas un cupón en Gumroad (ej. "MEDIANOCHE15" con -15%), pégalo aquí
-    // para que se muestre automáticamente en el modal de salida (Exit-Intent):
-    exitCouponCode: "",
+    noRefundPolicy: false, // Garantía de satisfacción 14 días (100% sin riesgo)
+    guaranteeDays: 14,
+    // Código de descuento en Gumroad (15%) mostrado en el modal de salida (Exit-Intent):
+    exitCouponCode: "MEDIANOCHE15",
     exitCouponPct: 15,
     methods: [
       {
@@ -63,9 +63,9 @@ window.SENARYOX_CONFIG = {
         checkoutUrl: "https://snicat.gumroad.com/l/mncdja", // Enlace real Gumroad (€14,90)
         features: [
           "Los 30 capítulos completos en español (8 Partes)",
-          "Lectura web optimizada para móvil, tablet y PC",
-          "Glosario de 24 términos de neuropsicología",
-          "148 fuentes científicas verificadas",
+          "Descarga permanente en PDF + EPUB (Kindle, móvil, tablet y PC)",
+          "Acceso web optimizado + Glosario (24 términos) + 148 estudios",
+          "Garantía de satisfacción de 14 días (100% sin riesgo)",
           "Actualizaciones menores de por vida"
         ]
       },
@@ -78,12 +78,12 @@ window.SENARYOX_CONFIG = {
         popular: true,
         checkoutUrl: "https://snicat.gumroad.com/l/ktentn", // Enlace real Gumroad (€24,90)
         features: [
-          "Todo lo incluido en la Edición Digital",
-          "Cuaderno interactivo de 30 días (9 módulos)",
-          "Tracker diario con guardado automático",
-          "Diagnóstico 8 sistemas de la mente (Día 1 vs Día 30)",
-          "Biblioteca de 20 fórmulas verbales anti-manipulación",
-          "Chuleta ejecutiva de los 30 capítulos"
+          "Todo lo incluido en Edición Digital (PDF + EPUB + Web de por vida)",
+          "Cuaderno 30 días interactivo (9 módulos) + PDF imprimible A4",
+          "Tracker diario y Diagnóstico 8 sistemas (Día 1 vs Día 30)",
+          "Biblioteca de 20 fórmulas verbales anti-manipulación (web + PDF)",
+          "Chuleta ejecutiva de los 30 capítulos",
+          "Garantía de satisfacción de 14 días sin preguntas"
         ]
       },
       pro: {
@@ -94,11 +94,12 @@ window.SENARYOX_CONFIG = {
         badge: "Mejor valor",
         checkoutUrl: "https://snicat.gumroad.com/l/jcgiyo", // Enlace real Gumroad (€49,00)
         features: [
-          "Todo lo incluido en la Edición Completa",
-          "Licencia de impresión en alta resolución (PDF/Print)",
+          "Todo lo incluido en Edición Completa (PDF + EPUB + Cuaderno A4 + Web)",
+          "Licencia de impresión en alta resolución (formato editorial 6×9 + A4)",
           "Actualizaciones de por vida (Ediciones 2026–2028)",
           "Soporte prioritario por correo (hola@senaryox.es)",
-          "Guías bonus de Sueño, Enfoque Profundo y Negociación"
+          "Guías bonus de Sueño, Enfoque Profundo y Negociación",
+          "Garantía de satisfacción de 14 días sin preguntas"
         ]
       }
     }
